@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전체 게시판 - TECH-NOTE 커뮤니티</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-4 sm:gap-6 min-w-0">
+            <a th:href="@{/posts}" class="flex items-center font-bold text-base sm:text-xl text-emerald-600 whitespace-nowrap shrink-0">
+                <span>🍃 TECH-NOTE</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-1 shrink-0">
+                <a th:href="@{/posts}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">전체 글</a>
+                <a th:href="@{/boards}"
+                   class="text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg whitespace-nowrap">게시판</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}"
+                   class="text-sm font-medium text-amber-700 hover:bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap transition">⚙️ 게시판 관리</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}"
+                   class="text-sm font-medium text-amber-700 hover:bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap transition">👥 회원 관리</a>
+            </nav>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div sec:authorize="isAnonymous()" class="flex items-center gap-1.5 sm:gap-2">
+                <a th:href="@{/login}"
+                   class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap shrink-0">로그인</a>
+                <a th:href="@{/signup}"
+                   class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg whitespace-nowrap shrink-0 transition">
+                    회원가입
+                </a>
+            </div>
+
+            <div sec:authorize="isAuthenticated()" class="flex items-center gap-1.5 sm:gap-2.5">
+                <a th:href="@{/mypage}"
+                   class="hidden sm:inline-flex items-center gap-1 text-sm text-slate-700 hover:text-emerald-600 font-medium px-2.5 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap shrink-0 transition">
+                    👤 <span class="hidden sm:inline"><strong sec:authentication="principal.nickname">닉네임</strong></span><span class="sm:hidden">내 정보</span>
+                </a>
+                <a th:href="@{/posts/new}"
+                   class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg whitespace-nowrap shrink-0 transition">
+                    <span class="hidden sm:inline">+ 새 글 작성</span><span class="sm:hidden">글쓰기</span>
+                </a>
+                <form th:action="@{/logout}" method="post" class="hidden sm:block shrink-0">
+                    <button type="submit"
+                            class="text-xs text-slate-500 hover:text-rose-600 border border-slate-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap">
+                        로그아웃
+                    </button>
+                </form>
+            </div>
+            <button type="button" id="mobileMenuBtn" aria-label="메뉴 열기" aria-expanded="false"
+                    class="md:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-3 py-2.5 space-y-1 shadow-sm">
+        <nav class="flex flex-col space-y-1">
+            <a th:href="@{/posts}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">전체 글</a>
+            <a th:href="@{/boards}" class="block px-3 py-2 rounded-lg text-sm text-emerald-700 bg-emerald-50 font-bold">게시판</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">⚙️ 게시판 관리</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">👥 회원 관리</a>
+            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
+            <div sec:authorize="isAuthenticated()" class="border-t border-slate-100 pt-2 mt-2 space-y-1">
+                <a th:href="@{/mypage}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">👤 내 정보 (마이페이지)</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50">로그아웃</button>
+                </form>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 py-8">
+    <div th:if="${errorMessage}"
+         class="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-sm"
+         th:text="${errorMessage}"></div>
+
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">전체 게시판</h1>
+            <p class="text-sm text-slate-500 mt-1">관심 있는 주제별 게시판을 선택해 이야기를 나눠보세요.</p>
+        </div>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}"
+           class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition shrink-0">
+            <span>⚙️</span><span>+ 게시판 추가 / 관리</span>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <article th:each="summary : ${boardSummaries}"
+                 class="bg-white rounded-xl border border-slate-200 p-5 hover:border-emerald-400 transition shadow-sm flex flex-col justify-between">
+            <div>
+                <div class="flex items-start justify-between gap-3 mb-2">
+                    <a th:href="@{/boards/{slug}(slug=${summary.board.slug})}"
+                       class="flex items-center gap-2.5 group">
+                        <span class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-xl shrink-0"
+                              th:text="${summary.board.icon}">💬</span>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition"
+                                    th:text="${summary.board.name}">게시판명</h2>
+                                <span th:if="${summary.board.adminOnly}"
+                                      class="text-[11px] bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
+                                    관리자 전용
+                                </span>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-400"
+                                  th:text="'/boards/' + ${summary.board.slug}">/boards/qna</span>
+                        </div>
+                    </a>
+
+                    <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
+                        글 <strong class="text-emerald-700" th:text="${summary.postCount}">0</strong>
+                    </span>
+                </div>
+
+                <p class="text-sm text-slate-600 mt-2 mb-4"
+                   th:text="${#strings.isEmpty(summary.board.description)} ? '등록된 게시판 설명이 없습니다.' : ${summary.board.description}">
+                    설명
+                </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 text-xs">
+                <div class="min-w-0 flex-1">
+                    <a th:if="${summary.latestPost != null}"
+                       th:href="@{/posts/{id}(id=${summary.latestPost.id})}"
+                       class="text-slate-600 hover:text-emerald-700 truncate block">
+                        <span class="text-slate-400 font-medium">최신글:</span>
+                        <span th:text="${summary.latestPost.title}">최신 게시글 제목</span>
+                    </a>
+                    <span th:if="${summary.latestPost == null}" class="text-slate-400">아직 등록된 글이 없습니다.</span>
+                </div>
+
+                <a th:href="@{/boards/{slug}(slug=${summary.board.slug})}"
+                   class="text-emerald-600 font-semibold hover:underline shrink-0">
+                    들어가기 →
+                </a>
+            </div>
+        </article>
+    </div>
+</main>
+<script>
+    (function () {
+        const btn = document.getElementById('mobileMenuBtn');
+        const menu = document.getElementById('mobileMenu');
+        if (!btn || !menu) return;
+        btn.addEventListener('click', function () {
+            const isHidden = menu.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', String(!isHidden));
+        });
+    })();
+</script>
+</body>
+</html>

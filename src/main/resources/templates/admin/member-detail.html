@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${member.nickname} + ' 회원 관리 - TECH-NOTE'">회원 상세 관리</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-4 sm:gap-6 min-w-0">
+            <a th:href="@{/posts}" class="font-bold text-base sm:text-xl text-emerald-600 whitespace-nowrap shrink-0">🍃 TECH-NOTE</a>
+            <nav class="hidden md:flex items-center gap-1 shrink-0">
+                <a th:href="@{/posts}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">전체 글</a>
+                <a th:href="@{/admin/boards}"
+                   class="text-sm font-medium text-amber-700 hover:bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap transition">⚙️ 게시판 관리</a>
+                <a th:href="@{/admin/members}"
+                   class="text-sm font-bold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap">👥 회원 관리</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <a th:href="@{/admin/members}" class="text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0">← 회원 목록</a>
+            <button type="button" id="mobileMenuBtn" aria-label="메뉴 열기" aria-expanded="false"
+                    class="md:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-3 py-2.5 space-y-1 shadow-sm">
+        <nav class="flex flex-col space-y-1">
+            <a th:href="@{/posts}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">전체 글</a>
+            <a th:href="@{/boards}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">게시판</a>
+            <a th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">⚙️ 게시판 관리</a>
+            <a th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-800 bg-amber-50 font-bold">👥 회원 관리</a>
+            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+    <div th:if="${successMessage}"
+         class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm"
+         th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}"
+         class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-sm"
+         th:text="${errorMessage}"></div>
+
+    <!-- 회원 요약 프로필 카드 -->
+    <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xl"
+                 th:text="${#strings.substring(member.nickname, 0, 1)}">김</div>
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-xl font-bold text-slate-900" th:text="${member.nickname}">닉네임</h1>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono"
+                          th:text="'@' + ${member.username}">@username</span>
+                    <span th:if="${member.role == 'ROLE_ADMIN'}"
+                          class="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">관리자</span>
+                    <span th:unless="${member.role == 'ROLE_ADMIN'}"
+                          class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">일반 회원</span>
+                    <span th:if="${member.status.name() == 'ACTIVE'}"
+                          class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">정상</span>
+                    <span th:if="${member.status.name() == 'SUSPENDED'}"
+                          class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2 py-0.5 rounded-full font-semibold">정지됨</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1 space-x-2">
+                    <span th:text="${member.email != null} ? ${member.email} : '이메일 미등록'">user@example.com</span>
+                    <span>·</span>
+                    <span>가입일: <span th:text="${#temporals.format(member.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</span></span>
+                    <span>·</span>
+                    <span>최근 로그인: <span th:text="${member.lastLoginAt != null} ? ${#temporals.format(member.lastLoginAt, 'yyyy-MM-dd HH:mm')} : '기록 없음'">기록 없음</span></span>
+                </p>
+                <p th:if="${member.status.name() == 'SUSPENDED' and member.suspendReason != null}"
+                   class="text-xs text-rose-600 mt-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg inline-block">
+                    정지 사유: <strong th:text="${member.suspendReason}">사유</strong>
+                </p>
+            </div>
+        </div>
+
+        <div class="flex gap-3 text-center">
+            <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 min-w-[78px]">
+                <div class="text-[11px] text-slate-500">게시글</div>
+                <div class="text-lg font-bold text-emerald-600" th:text="${summary.postCount}">0</div>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 min-w-[78px]">
+                <div class="text-[11px] text-slate-500">댓글</div>
+                <div class="text-lg font-bold text-slate-800" th:text="${summary.commentCount}">0</div>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 min-w-[78px]">
+                <div class="text-[11px] text-slate-500">추천</div>
+                <div class="text-lg font-bold text-sky-600" th:text="${summary.likeCount}">0</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 계정 제어 패널 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 권한 변경 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="text-sm font-bold text-slate-900 mb-3">권한 변경</h2>
+            <form th:action="@{/admin/members/{id}/role(id=${member.id})}" method="post" class="flex gap-2">
+                <select name="role" class="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white">
+                    <option value="ROLE_USER" th:selected="${member.role == 'ROLE_USER'}">일반 회원 (ROLE_USER)</option>
+                    <option value="ROLE_ADMIN" th:selected="${member.role == 'ROLE_ADMIN'}">관리자 (ROLE_ADMIN)</option>
+                </select>
+                <button type="submit"
+                        class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                    저장
+                </button>
+            </form>
+            <p class="text-[11px] text-slate-400 mt-2">본인 계정 및 마지막 활성 관리자의 권한은 해제할 수 없습니다.</p>
+        </div>
+
+        <!-- 비밀번호 초기화 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="text-sm font-bold text-slate-900 mb-3">비밀번호 초기화</h2>
+            <form th:action="@{/admin/members/{id}/reset-password(id=${member.id})}" method="post" class="flex gap-2">
+                <input type="password" name="newPassword" required minlength="8" maxlength="30"
+                       placeholder="새 비밀번호 (8~30자 영문+숫자)"
+                       class="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                <button type="submit"
+                        class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                    초기화
+                </button>
+            </form>
+            <p class="text-[11px] text-slate-400 mt-2">초기화 후 BCrypt로 암호화되어 즉시 적용됩니다.</p>
+        </div>
+
+        <!-- 계정 정지 / 해제 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm md:col-span-2">
+            <h2 class="text-sm font-bold text-slate-900 mb-3">계정 상태 관리 (정지 / 해제)</h2>
+
+            <form th:if="${member.status.name() == 'ACTIVE'}"
+                  th:action="@{/admin/members/{id}/status(id=${member.id})}" method="post"
+                  class="flex flex-col sm:flex-row gap-2">
+                <input type="hidden" name="status" value="SUSPENDED">
+                <input type="text" name="reason" maxlength="255" placeholder="정지 사유 입력 (최대 255자, 예: 스팸 홍보 반복 작성)"
+                       class="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                <button type="submit"
+                        onclick="return confirm('이 회원의 계정을 정지하시겠습니까? 로그인 및 현재 세션이 차단됩니다.');"
+                        class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition shrink-0">
+                    계정 정지
+                </button>
+            </form>
+
+            <form th:if="${member.status.name() == 'SUSPENDED'}"
+                  th:action="@{/admin/members/{id}/status(id=${member.id})}" method="post"
+                  class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-sm text-rose-600">현재 정지된 계정입니다. 해제하면 다시 로그인할 수 있습니다.</p>
+                <input type="hidden" name="status" value="ACTIVE">
+                <button type="submit"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition shrink-0">
+                    정지 해제 (정상 복구)
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 작성 게시글 / 댓글 내역 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900 mb-3">
+                작성한 게시글 (<span class="text-emerald-600" th:text="${posts.totalElements}">0</span>)
+            </h2>
+            <div th:if="${posts.isEmpty()}" class="py-6 text-center text-xs text-slate-400">작성한 게시글이 없습니다.</div>
+            <ul class="divide-y divide-slate-100">
+                <li th:each="post : ${posts.content}" class="py-2.5">
+                    <a th:href="@{/posts/{id}(id=${post.id})}"
+                       class="text-sm font-medium text-slate-800 hover:text-emerald-600 line-clamp-1"
+                       th:text="${post.title}">제목</a>
+                    <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
+                        <span th:text="${post.board.icon} + ' ' + ${post.board.name}">게시판</span>
+                        <span>·</span>
+                        <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
+                        <span>· 추천 <span th:text="${post.likeCount}">0</span></span>
+                    </div>
+                </li>
+            </ul>
+            <div th:if="${posts.totalPages > 1}" class="pt-3 flex justify-end gap-2 text-xs">
+                <a th:if="${posts.hasPrevious()}"
+                   th:href="@{/admin/members/{id}(id=${member.id}, postPage=${posts.number - 1}, commentPage=${comments.number})}"
+                   class="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50">이전</a>
+                <a th:if="${posts.hasNext()}"
+                   th:href="@{/admin/members/{id}(id=${member.id}, postPage=${posts.number + 1}, commentPage=${comments.number})}"
+                   class="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50">다음</a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900 mb-3">
+                작성한 댓글 (<span class="text-slate-700" th:text="${comments.totalElements}">0</span>)
+            </h2>
+            <div th:if="${comments.isEmpty()}" class="py-6 text-center text-xs text-slate-400">작성한 댓글이 없습니다.</div>
+            <ul class="divide-y divide-slate-100">
+                <li th:each="comment : ${comments.content}" class="py-2.5">
+                    <p class="text-sm text-slate-800 line-clamp-2" th:text="${comment.content}">댓글</p>
+                    <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
+                        <a th:href="@{/posts/{id}(id=${comment.post.id})}"
+                           class="text-emerald-700 hover:underline line-clamp-1"
+                           th:text="'원글: ' + ${comment.post.title}">원글</a>
+                        <span>·</span>
+                        <span th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
+                    </div>
+                </li>
+            </ul>
+            <div th:if="${comments.totalPages > 1}" class="pt-3 flex justify-end gap-2 text-xs">
+                <a th:if="${comments.hasPrevious()}"
+                   th:href="@{/admin/members/{id}(id=${member.id}, postPage=${posts.number}, commentPage=${comments.number - 1})}"
+                   class="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50">이전</a>
+                <a th:if="${comments.hasNext()}"
+                   th:href="@{/admin/members/{id}(id=${member.id}, postPage=${posts.number}, commentPage=${comments.number + 1})}"
+                   class="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50">다음</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 회원 강제 삭제 -->
+    <section class="bg-white rounded-xl border border-rose-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-sm font-bold text-rose-600">회원 강제 삭제</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+                해당 회원의 게시글, 첨부 이미지, 댓글, 추천 기록이 모두 삭제되며 복구할 수 없습니다.
+            </p>
+        </div>
+        <form th:action="@{/admin/members/{id}/delete(id=${member.id})}" method="post"
+              onsubmit="return confirm('정말 이 회원과 관련된 모든 데이터를 영구 삭제하시겠습니까?');">
+            <button type="submit"
+                    th:disabled="${member.username == currentAdminUsername}"
+                    th:classappend="${member.username == currentAdminUsername} ? 'opacity-40 cursor-not-allowed' : 'hover:bg-rose-700'"
+                    class="bg-rose-600 text-white text-sm font-medium px-5 py-2 rounded-lg transition shrink-0">
+                회원 삭제
+            </button>
+        </form>
+    </section>
+</main>
+<script>
+    (function () {
+        const btn = document.getElementById('mobileMenuBtn');
+        const menu = document.getElementById('mobileMenu');
+        if (!btn || !menu) return;
+        btn.addEventListener('click', function () {
+            const isHidden = menu.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', String(!isHidden));
+        });
+    })();
+</script>
+</body>
+</html>

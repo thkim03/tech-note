@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시판 관리 - TECH-NOTE 커뮤니티</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-4 sm:gap-6 min-w-0">
+            <a th:href="@{/posts}" class="flex items-center font-bold text-base sm:text-xl text-emerald-600 whitespace-nowrap shrink-0">
+                <span>🍃 TECH-NOTE</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-1 shrink-0">
+                <a th:href="@{/posts}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">전체 글</a>
+                <a th:href="@{/boards}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">게시판</a>
+                <a th:href="@{/admin/boards}"
+                   class="text-sm font-bold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap">⚙️ 게시판 관리</a>
+                <a th:href="@{/admin/members}"
+                   class="text-sm font-medium text-amber-700 hover:bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap transition">👥 회원 관리</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <a th:href="@{/boards}" class="text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0">← 게시판</a>
+            <form th:action="@{/logout}" method="post" class="hidden sm:block shrink-0">
+                <button type="submit"
+                        class="text-xs text-slate-500 hover:text-rose-600 border border-slate-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap">
+                    로그아웃
+                </button>
+            </form>
+            <button type="button" id="mobileMenuBtn" aria-label="메뉴 열기" aria-expanded="false"
+                    class="md:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-3 py-2.5 space-y-1 shadow-sm">
+        <nav class="flex flex-col space-y-1">
+            <a th:href="@{/posts}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">전체 글</a>
+            <a th:href="@{/boards}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">게시판</a>
+            <a th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-800 bg-amber-50 font-bold">⚙️ 게시판 관리</a>
+            <a th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">👥 회원 관리</a>
+            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
+            <div class="border-t border-slate-100 pt-2 mt-2 space-y-1">
+                <a th:href="@{/mypage}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">👤 내 정보 (마이페이지)</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50">로그아웃</button>
+                </form>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">게시판 관리</h1>
+        <p class="text-sm text-slate-500 mt-1">커뮤니티 게시판을 동적으로 추가·수정·삭제할 수 있습니다. (관리자 전용)</p>
+    </div>
+
+    <div th:if="${successMessage}"
+         class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm"
+         th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}"
+         class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-sm"
+         th:text="${errorMessage}"></div>
+
+    <!-- 게시판 추가 / 수정 폼 -->
+    <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-slate-900"
+                th:text="${editingBoard != null} ? '게시판 수정: ' + ${editingBoard.name} : '+ 새 게시판 추가'">+ 새 게시판 추가</h2>
+            <a th:if="${editingBoard != null}" th:href="@{/admin/boards}"
+               class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+                수정 취소 (추가 모드로)
+            </a>
+        </div>
+
+        <form th:action="${editingBoard != null} ? @{/admin/boards/{id}/edit(id=${editingBoard.id})} : @{/admin/boards}"
+              th:object="${boardForm}" method="post" class="space-y-4">
+
+            <div th:if="${#fields.hasGlobalErrors()}"
+                 class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-sm">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">아이콘 (이모지)</label>
+                    <input type="text" id="iconInput" th:field="*{icon}" placeholder="📋"
+                           class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                    <div class="flex flex-wrap gap-1 mt-1.5">
+                        <button type="button" onclick="pickIcon('📢')" class="px-1.5 py-0.5 text-sm rounded border border-slate-200 hover:bg-slate-100">📢</button>
+                        <button type="button" onclick="pickIcon('💬')" class="px-1.5 py-0.5 text-sm rounded border border-slate-200 hover:bg-slate-100">💬</button>
+                        <button type="button" onclick="pickIcon('💻')" class="px-1.5 py-0.5 text-sm rounded border border-slate-200 hover:bg-slate-100">💻</button>
+                        <button type="button" onclick="pickIcon('🔧')" class="px-1.5 py-0.5 text-sm rounded border border-slate-200 hover:bg-slate-100">🔧</button>
+                        <button type="button" onclick="pickIcon('📚')" class="px-1.5 py-0.5 text-sm rounded border border-slate-200 hover:bg-slate-100">📚</button>
+                        <button type="button" onclick="pickIcon('🚀')" class="px-1.5 py-0.5 text-sm rounded border border-slate-200 hover:bg-slate-100">🚀</button>
+                        <button type="button" onclick="pickIcon('💼')" class="px-1.5 py-0.5 text-sm rounded border border-slate-200 hover:bg-slate-100">💼</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">게시판 이름 *</label>
+                    <input type="text" th:field="*{name}" placeholder="예: DevOps / 인프라"
+                           class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                    <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-xs text-rose-600 mt-1"></p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">슬러그 (URL 경로) *</label>
+                    <input type="text" th:field="*{slug}" placeholder="예: devops"
+                           class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono">
+                    <p class="text-[11px] text-slate-400 mt-1">접속 URL: <code>/boards/{슬러그}</code></p>
+                    <p th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}" class="text-xs text-rose-600 mt-1"></p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">정렬 순서</label>
+                    <input type="number" th:field="*{sortOrder}" min="0" max="999"
+                           class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                    <p th:if="${#fields.hasErrors('sortOrder')}" th:errors="*{sortOrder}" class="text-xs text-rose-600 mt-1"></p>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">게시판 설명</label>
+                <input type="text" th:field="*{description}" placeholder="예: Docker, Kubernetes, CI/CD, Linux 서버 운영 경험을 공유합니다."
+                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-xs text-rose-600 mt-1"></p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" th:field="*{adminOnly}" class="rounded border-slate-300 text-emerald-600">
+                    <span>관리자만 글쓰기 허용 (공지사항 등)</span>
+                </label>
+
+                <button type="submit"
+                        th:text="${editingBoard != null} ? '변경 사항 저장' : '게시판 추가하기'"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">
+                    게시판 추가하기
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- 등록된 게시판 목록 테이블 -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold text-slate-900">
+                등록된 게시판 (<span class="text-emerald-600" th:text="${#lists.size(boardSummaries)}">0</span>)
+            </h2>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[780px] text-sm text-left">
+                <thead class="bg-slate-50 text-xs text-slate-500 border-b border-slate-200">
+                <tr>
+                    <th class="py-3 px-4 w-16 text-center whitespace-nowrap">순서</th>
+                    <th class="py-3 px-4 min-w-[240px] whitespace-nowrap">게시판</th>
+                    <th class="py-3 px-4 whitespace-nowrap">슬러그</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">권한</th>
+                    <th class="py-3 px-4 text-center whitespace-nowrap">게시글</th>
+                    <th class="py-3 px-4 text-right whitespace-nowrap">관리</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                <tr th:each="summary : ${boardSummaries}" class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 text-center text-slate-500 font-mono whitespace-nowrap"
+                        th:text="${summary.board.sortOrder}">1</td>
+                    <td class="py-3 px-4 min-w-[240px]">
+                        <a th:href="@{/boards/{slug}(slug=${summary.board.slug})}"
+                           class="font-bold text-slate-900 hover:text-emerald-600 inline-flex items-center gap-1.5 whitespace-nowrap">
+                            <span th:text="${summary.board.icon}">💬</span>
+                            <span th:text="${summary.board.name}">Spring Q&A</span>
+                        </a>
+                        <p class="text-xs text-slate-400 mt-0.5 line-clamp-1 max-w-sm"
+                           th:title="${summary.board.description}"
+                           th:text="${summary.board.description}">설명</p>
+                    </td>
+                    <td class="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap"
+                        th:text="'/boards/' + ${summary.board.slug}">/boards/qna</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap">
+                        <span th:if="${summary.board.adminOnly}"
+                              class="inline-flex items-center whitespace-nowrap text-xs bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full font-semibold">
+                            관리자 전용
+                        </span>
+                        <span th:unless="${summary.board.adminOnly}"
+                              class="inline-flex items-center whitespace-nowrap text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                            전체 회원
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-center font-semibold text-slate-700 whitespace-nowrap"
+                        th:text="${summary.postCount}">0</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                            <a th:href="@{/admin/boards/{id}/edit(id=${summary.board.id})}"
+                               class="inline-flex items-center whitespace-nowrap text-xs px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100">수정</a>
+                            <form th:action="@{/admin/boards/{id}/delete(id=${summary.board.id})}" method="post"
+                                  class="inline-block m-0"
+                                  onsubmit="return confirm('이 게시판을 삭제하시겠습니까? (게시글이 없는 경우에만 삭제됩니다)');">
+                                <button type="submit"
+                                        class="inline-flex items-center whitespace-nowrap text-xs px-3 py-1 rounded-lg border border-rose-200 text-rose-600 bg-white hover:bg-rose-50">
+                                    삭제
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+    function pickIcon(emoji) {
+        const input = document.getElementById('iconInput');
+        if (input) {
+            input.value = emoji;
+            input.focus();
+        }
+    }
+</script>
+<script>
+    (function () {
+        const btn = document.getElementById('mobileMenuBtn');
+        const menu = document.getElementById('mobileMenu');
+        if (!btn || !menu) return;
+        btn.addEventListener('click', function () {
+            const isHidden = menu.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', String(!isHidden));
+        });
+    })();
+</script>
+</body>
+</html>

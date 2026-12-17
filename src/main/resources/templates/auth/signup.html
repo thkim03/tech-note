@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원가입 - TECH-NOTE 커뮤니티</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-center py-12 px-4">
+<div class="max-w-md w-full mx-auto">
+    <div class="text-center mb-6">
+        <a th:href="@{/posts}" class="font-bold text-2xl text-emerald-600">🍃 TECH-NOTE 커뮤니티</a>
+        <p class="text-sm text-slate-500 mt-1">새 개발자 계정 만들기</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-6 md:p-8 shadow-sm">
+        <form th:action="@{/signup}" th:object="${signupForm}" method="post" class="space-y-4">
+            <div th:if="${#fields.hasGlobalErrors()}"
+                 class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-sm">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">아이디 *</label>
+                <input type="text" th:field="*{username}" placeholder="4~20자 영문, 숫자, 밑줄(_)"
+                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}"
+                   class="text-xs text-rose-600 mt-1"></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">닉네임 *</label>
+                <input type="text" th:field="*{nickname}" placeholder="커뮤니티에서 표시될 이름 (2~20자)"
+                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                <p th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}"
+                   class="text-xs text-rose-600 mt-1"></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                    이메일 <span class="text-xs text-slate-400 font-normal">(선택)</span>
+                </label>
+                <input type="email" th:field="*{email}" placeholder="example@domain.com"
+                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"
+                   class="text-xs text-rose-600 mt-1"></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">비밀번호 *</label>
+                <input type="password" th:field="*{password}" minlength="8" maxlength="30" placeholder="8~30자 영문+숫자 조합"
+                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"
+                   class="text-xs text-rose-600 mt-1"></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">비밀번호 확인 *</label>
+                <input type="password" th:field="*{passwordConfirm}" placeholder="비밀번호 재입력"
+                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                <p th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}"
+                   class="text-xs text-rose-600 mt-1"></p>
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-medium transition">
+                가입하기
+            </button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 text-center text-sm text-slate-600">
+            이미 계정이 있으신가요?
+            <a th:href="@{/login}" class="text-emerald-600 font-semibold hover:underline">로그인</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
