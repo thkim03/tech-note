@@ -6,6 +6,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${post.title} + ' - TECH-NOTE'">게시글 상세</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+        (function () {
+            try {
+                const saved = localStorage.getItem('tech-note-theme');
+                if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        html.dark body { background-color: #0f172a !important; color: #e2e8f0 !important; }
+        html.dark header { background-color: #1e293b !important; border-color: #334155 !important; }
+        html.dark #mobileMenu { background-color: #1e293b !important; border-color: #334155 !important; }
+        html.dark .bg-white { background-color: #1e293b !important; }
+        html.dark .bg-slate-50 { background-color: #0f172a !important; }
+        html.dark .bg-slate-100 { background-color: #334155 !important; }
+        html.dark .border-slate-100,
+        html.dark .border-slate-200,
+        html.dark .border-slate-300 { border-color: #334155 !important; }
+        html.dark .text-slate-900,
+        html.dark .text-slate-800 { color: #f1f5f9 !important; }
+        html.dark .text-slate-700,
+        html.dark .text-slate-600 { color: #cbd5e1 !important; }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 { color: #94a3b8 !important; }
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            border-color: #475569 !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder { color: #64748b !important; }
+        html.dark table thead { background-color: #0f172a !important; }
+        html.dark table tbody tr:hover { background-color: #273449 !important; }
+        html.dark .hover\:bg-slate-50:hover,
+        html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
+    </style>
 
     <!-- Highlight.js 테마 및 코어 라이브러리 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css">
@@ -41,6 +82,11 @@
             </a>
             <a th:href="@{/boards/{slug}(slug=${post.board.slug})}"
                class="text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0">← 목록</a>
+                        <button type="button" data-theme-toggle onclick="toggleTechNoteTheme()"
+                    aria-label="다크 모드로 전환" title="다크 모드로 전환"
+                    class="inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 text-sm leading-none shrink-0 transition">
+                🌙
+            </button>
             <button type="button" id="mobileMenuBtn" aria-label="메뉴 열기" aria-expanded="false"
                     class="md:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -350,6 +396,27 @@
             const isHidden = menu.classList.toggle('hidden');
             btn.setAttribute('aria-expanded', String(!isHidden));
         });
+    })();
+</script>
+<script>
+    (function () {
+        function updateThemeButtons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+                btn.textContent = isDark ? '☀️' : '🌙';
+                btn.setAttribute('title', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+                btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+            });
+            document.querySelectorAll('[data-theme-toggle-text]').forEach(function (el) {
+                el.textContent = isDark ? '☀️ 라이트 모드' : '🌙 다크 모드';
+            });
+        }
+        window.toggleTechNoteTheme = function () {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('tech-note-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            updateThemeButtons();
+        };
+        updateThemeButtons();
     })();
 </script>
 </body>

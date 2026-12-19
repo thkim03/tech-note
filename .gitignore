@@ -14,10 +14,3 @@ uploads/
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
-
-# 운영 설정 및 민감 정보 파일
-src/main/resources/application-prod.yml
-src/main/resources/application.yml
-
-# 실제 DB 계정/데이터가 포함된 경우
-db/
