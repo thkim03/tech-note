@@ -6,57 +6,15 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: 'gradle'
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
-
-      - name: Build JAR with Gradle
-        run: ./gradlew clean bootJar -x test
-
-      - name: Check secrets length
-        env:
-          CHECK_HOST: ${{ secrets.SERVER_HOST }}
-          CHECK_USER: ${{ secrets.SERVER_USER }}
-          CHECK_PORT: ${{ secrets.SERVER_PORT }}
-          CHECK_KEY: ${{ secrets.SERVER_SSH_KEY }}
+      - name: Build and Deploy
         run: |
-          echo "HOST length: ${#CHECK_HOST}"
-          echo "USER length: ${#CHECK_USER}"
-          echo "PORT length: ${#CHECK_PORT}"
-          echo "KEY length:  ${#CHECK_KEY}"
-
-      - name: Upload JAR to Rocky Linux WAS
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          port: ${{ secrets.SERVER_PORT }}
-          source: "build/libs/*.jar"
-          target: "/data/deploy/tech-note/build/libs/"
-          strip_components: 2
-
-      - name: Execute deploy.sh on server
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          port: ${{ secrets.SERVER_PORT }}
-          script: |
-            cd /data/deploy/tech-note
-            chmod +x deploy.sh
-            NEW_JAR=$(ls -t build/libs/*.jar | grep -v 'plain.jar' | head -n 1)
-            ./deploy.sh "$NEW_JAR"
+          chmod +x ./gradlew
+          ./gradlew clean bootJar -x test
+          NEW_JAR=$(ls -t build/libs/*.jar | grep -v 'plain.jar' | head -n 1)
+          /data/deploy/tech-note/deploy.sh "$PWD/$NEW_JAR"
