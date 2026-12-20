@@ -25,6 +25,18 @@ jobs:
       - name: Build JAR with Gradle
         run: ./gradlew clean bootJar -x test
 
+      - name: Check secrets length
+        env:
+          CHECK_HOST: ${{ secrets.SERVER_HOST }}
+          CHECK_USER: ${{ secrets.SERVER_USER }}
+          CHECK_PORT: ${{ secrets.SERVER_PORT }}
+          CHECK_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          echo "HOST length: ${#CHECK_HOST}"
+          echo "USER length: ${#CHECK_USER}"
+          echo "PORT length: ${#CHECK_PORT}"
+          echo "KEY length:  ${#CHECK_KEY}"
+
       - name: Upload JAR to Rocky Linux WAS
         uses: appleboy/scp-action@v0.1.7
         with:
