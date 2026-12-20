@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>개발 도구 - TECH-NOTE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+        (function () {
+            try {
+                const saved = localStorage.getItem('tech-note-theme');
+                if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        html.dark body { background-color: #0f172a !important; color: #e2e8f0 !important; }
+        html.dark header { background-color: #1e293b !important; border-color: #334155 !important; }
+        html.dark #mobileMenu { background-color: #1e293b !important; border-color: #334155 !important; }
+        html.dark .bg-white { background-color: #1e293b !important; }
+        html.dark .bg-slate-50 { background-color: #0f172a !important; }
+        html.dark .bg-slate-100 { background-color: #334155 !important; }
+        html.dark .border-slate-100,
+        html.dark .border-slate-200,
+        html.dark .border-slate-300 { border-color: #334155 !important; }
+        html.dark .text-slate-900,
+        html.dark .text-slate-800 { color: #f1f5f9 !important; }
+        html.dark .text-slate-700,
+        html.dark .text-slate-600 { color: #cbd5e1 !important; }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 { color: #94a3b8 !important; }
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            border-color: #475569 !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder { color: #64748b !important; }
+        html.dark .hover\:bg-slate-50:hover,
+        html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <a th:href="@{/posts}" class="font-bold text-base sm:text-xl text-emerald-600 whitespace-nowrap shrink-0">🍃 TECH-NOTE</a>
+        <div class="flex items-center gap-2 shrink-0">
+            <a th:href="@{/myip}"
+               class="hidden sm:inline-flex text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap shrink-0 transition">
+                🌐 내 IP
+            </a>
+            <a th:href="@{/posts}"
+               class="text-xs sm:text-sm font-medium text-slate-600 hover:text-emerald-600 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap shrink-0 transition">
+                ← 목록으로
+            </a>
+            <button type="button" data-theme-toggle onclick="toggleTechNoteTheme()"
+                    aria-label="다크 모드로 전환" title="다크 모드로 전환"
+                    class="inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 text-sm leading-none shrink-0 transition">
+                🌙
+            </button>
+            <button type="button" id="mobileMenuBtn" aria-label="메뉴 열기" aria-expanded="false"
+                    class="md:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-3 py-2.5 space-y-1 shadow-sm">
+        <nav class="flex flex-col space-y-1">
+            <a th:href="@{/posts}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">전체 글</a>
+            <a th:href="@{/boards}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">게시판</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">⚙️ 게시판 관리</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">👥 회원 관리</a>
+            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
+            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-emerald-700 bg-emerald-50 font-bold">🛠️ 개발 도구</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">🛠️ 인프라/운영자 미니 도구</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">모든 처리는 브라우저에서만 실행되며 서버로 전송되지 않습니다.</p>
+        </div>
+    </div>
+
+    <!-- 탭 버튼 -->
+    <div class="flex flex-wrap gap-2">
+        <button type="button" data-tool-tab="json" class="tool-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition">JSON 포맷터</button>
+        <button type="button" data-tool-tab="base64" class="tool-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Base64</button>
+        <button type="button" data-tool-tab="url" class="tool-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">URL 인코딩</button>
+        <button type="button" data-tool-tab="uuid" class="tool-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">UUID 생성</button>
+        <button type="button" data-tool-tab="timestamp" class="tool-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">타임스탬프</button>
+        <button type="button" data-tool-tab="ssh" class="tool-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">🔑 SSH 키 생성</button>
+    </div>
+
+    <!-- JSON 포맷터 -->
+    <section id="panel-json" class="tool-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-3">
+        <h2 class="font-bold text-base text-slate-900">JSON 포맷터 / 압축 / 검증</h2>
+        <textarea id="jsonInput" rows="7" placeholder='{"service":"tech-note","status":"ok"}'
+                  class="w-full rounded-xl border border-slate-200 p-3 text-xs sm:text-sm font-mono focus:outline-none focus:border-emerald-500"></textarea>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="formatJson(2)" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap">정렬 (2칸)</button>
+            <button type="button" onclick="formatJson(4)" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap">정렬 (4칸)</button>
+            <button type="button" onclick="minifyJson()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap">압축 (Minify)</button>
+            <button type="button" onclick="copyText('jsonInput', this)" class="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs sm:text-sm font-medium whitespace-nowrap">복사</button>
+            <span id="jsonStatus" class="self-center text-xs font-medium ml-1"></span>
+        </div>
+    </section>
+
+    <!-- Base64 -->
+    <section id="panel-base64" class="tool-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-3">
+        <h2 class="font-bold text-base text-slate-900">Base64 인코딩 / 디코딩 (UTF-8 지원)</h2>
+        <textarea id="b64Input" rows="5" placeholder="원본 텍스트 또는 Base64 문자열을 입력하세요."
+                  class="w-full rounded-xl border border-slate-200 p-3 text-xs sm:text-sm font-mono focus:outline-none focus:border-emerald-500"></textarea>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="b64Encode()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap">인코딩 →</button>
+            <button type="button" onclick="b64Decode()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap">디코딩 →</button>
+            <button type="button" onclick="copyText('b64Output', this)" class="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs sm:text-sm font-medium whitespace-nowrap">결과 복사</button>
+            <span id="b64Status" class="self-center text-xs font-medium ml-1"></span>
+        </div>
+        <textarea id="b64Output" rows="5" readonly placeholder="변환 결과가 여기에 표시됩니다."
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm font-mono focus:outline-none"></textarea>
+    </section>
+
+    <!-- URL 인코딩 -->
+    <section id="panel-url" class="tool-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-3">
+        <h2 class="font-bold text-base text-slate-900">URL 인코딩 / 디코딩</h2>
+        <textarea id="urlInput" rows="4" placeholder="URL 또는 파라미터 문자열을 입력하세요."
+                  class="w-full rounded-xl border border-slate-200 p-3 text-xs sm:text-sm font-mono focus:outline-none focus:border-emerald-500"></textarea>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="urlEncode()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap">인코딩 →</button>
+            <button type="button" onclick="urlDecode()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap">디코딩 →</button>
+            <button type="button" onclick="copyText('urlOutput', this)" class="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs sm:text-sm font-medium whitespace-nowrap">결과 복사</button>
+        </div>
+        <textarea id="urlOutput" rows="4" readonly placeholder="변환 결과가 여기에 표시됩니다."
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm font-mono focus:outline-none"></textarea>
+    </section>
+
+    <!-- UUID 생성기 -->
+    <section id="panel-uuid" class="tool-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-3">
+        <h2 class="font-bold text-base text-slate-900">UUID v4 생성기</h2>
+        <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs sm:text-sm text-slate-600">개수</label>
+            <input id="uuidCount" type="number" min="1" max="50" value="5"
+                   class="w-20 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-mono">
+            <button type="button" onclick="genUuids()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap">생성</button>
+            <button type="button" onclick="copyText('uuidOutput', this)" class="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs sm:text-sm font-medium whitespace-nowrap">복사</button>
+        </div>
+        <textarea id="uuidOutput" rows="6" readonly placeholder="생성 버튼을 누르세요."
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm font-mono focus:outline-none"></textarea>
+    </section>
+
+    <!-- 타임스탬프 변환기 -->
+    <section id="panel-timestamp" class="tool-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-3">
+        <h2 class="font-bold text-base text-slate-900">Unix 타임스탬프 ↔ 날짜 변환</h2>
+        <div class="flex flex-wrap items-center gap-2">
+            <input id="tsInput" type="text" placeholder="예: 1766214000 (초 또는 밀리초)"
+                   class="flex-1 min-w-[200px] rounded-lg border border-slate-200 px-3 py-2 text-xs sm:text-sm font-mono">
+            <button type="button" onclick="convertTs()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap">변환</button>
+            <button type="button" onclick="setNowTs()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap">현재 시각</button>
+        </div>
+        <div id="tsOutput" class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-mono text-slate-700 space-y-1">
+            버튼을 눌러 변환하세요.
+        </div>
+    </section>
+
+    <!-- SSH 키 생성기 -->
+    <section id="panel-ssh" class="tool-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div>
+            <h2 class="font-bold text-base text-slate-900">🔑 SSH 키 생성기 (OpenSSH RSA)</h2>
+            <p class="text-xs text-slate-500 mt-1">Web Crypto API를 사용해 브라우저에서만 생성되며 서버로 전송되지 않습니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <select id="sshBits" class="rounded-lg border border-slate-200 px-3 py-2 text-xs sm:text-sm">
+                <option value="2048">RSA 2048-bit (빠름)</option>
+                <option value="4096" selected>RSA 4096-bit (권장)</option>
+            </select>
+            <input id="sshComment" type="text" placeholder="코멘트 (예: user@rocky-server)" value="tech-note"
+                   class="flex-1 min-w-[180px] rounded-lg border border-slate-200 px-3 py-2 text-xs sm:text-sm font-mono">
+            <button type="button" id="genSshBtn" onclick="generateSshKey()"
+                    class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition">
+                키 생성
+            </button>
+            <span id="sshStatus" class="text-xs font-medium text-slate-500"></span>
+        </div>
+
+        <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-slate-700">공개키 (<code>~/.ssh/authorized_keys</code> 등록용)</label>
+                <div class="flex gap-1.5">
+                    <button type="button" onclick="copyText('sshPubOutput', this)" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-50 text-[11px] text-slate-600 font-medium">복사</button>
+                    <button type="button" onclick="downloadSshKey('sshPubOutput', 'id_rsa.pub')" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-50 text-[11px] text-slate-600 font-medium">다운로드</button>
+                </div>
+            </div>
+            <textarea id="sshPubOutput" rows="4" readonly placeholder="키 생성 버튼을 누르면 ssh-rsa 공개키가 표시됩니다."
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono focus:outline-none break-all"></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-slate-700">개인키 (<code>id_rsa</code> / PKCS#8 PEM — 안전한 곳에 보관)</label>
+                <div class="flex gap-1.5">
+                    <button type="button" onclick="copyText('sshPrivOutput', this)" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-50 text-[11px] text-slate-600 font-medium">복사</button>
+                    <button type="button" onclick="downloadSshKey('sshPrivOutput', 'id_rsa')" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-50 text-[11px] text-slate-600 font-medium">다운로드</button>
+                </div>
+            </div>
+            <textarea id="sshPrivOutput" rows="8" readonly placeholder="키 생성 버튼을 누르면 개인키(PEM)가 표시됩니다."
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono focus:outline-none"></textarea>
+        </div>
+    </section>
+</main>
+
+<script>
+    // 탭 전환
+    document.querySelectorAll('.tool-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            const target = tab.getAttribute('data-tool-tab');
+            document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('panel-' + target).classList.remove('hidden');
+            document.querySelectorAll('.tool-tab').forEach(function (t) {
+                t.className = 'tool-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
+            });
+            tab.className = 'tool-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition';
+        });
+    });
+
+    async function copyText(id, btn) {
+        const el = document.getElementById(id);
+        if (!el || !el.value) return;
+        try {
+            await navigator.clipboard.writeText(el.value);
+        } catch (e) {
+            el.select();
+            document.execCommand('copy');
+        }
+        const orig = btn.textContent;
+        btn.textContent = '복사됨!';
+        setTimeout(() => btn.textContent = orig, 1500);
+    }
+
+    function setStatus(id, msg, ok) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'self-center text-xs font-medium ml-1 ' + (ok ? 'text-emerald-600' : 'text-rose-600');
+    }
+
+    function formatJson(spaces) {
+        const el = document.getElementById('jsonInput');
+        try {
+            el.value = JSON.stringify(JSON.parse(el.value), null, spaces);
+            setStatus('jsonStatus', '유효한 JSON입니다.', true);
+        } catch (e) {
+            setStatus('jsonStatus', '오류: ' + e.message, false);
+        }
+    }
+    function minifyJson() {
+        const el = document.getElementById('jsonInput');
+        try {
+            el.value = JSON.stringify(JSON.parse(el.value));
+            setStatus('jsonStatus', '압축 완료', true);
+        } catch (e) {
+            setStatus('jsonStatus', '오류: ' + e.message, false);
+        }
+    }
+
+    function b64Encode() {
+        const input = document.getElementById('b64Input').value;
+        try {
+            const bytes = new TextEncoder().encode(input);
+            let bin = '';
+            bytes.forEach(b => bin += String.fromCharCode(b));
+            document.getElementById('b64Output').value = btoa(bin);
+            setStatus('b64Status', '인코딩 완료', true);
+        } catch (e) {
+            setStatus('b64Status', '오류: ' + e.message, false);
+        }
+    }
+    function b64Decode() {
+        const input = document.getElementById('b64Input').value.trim();
+        try {
+            const bin = atob(input);
+            const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+            document.getElementById('b64Output').value = new TextDecoder().decode(bytes);
+            setStatus('b64Status', '디코딩 완료', true);
+        } catch (e) {
+            setStatus('b64Status', '잘못된 Base64 문자열입니다.', false);
+        }
+    }
+
+    function urlEncode() {
+        document.getElementById('urlOutput').value = encodeURIComponent(document.getElementById('urlInput').value);
+    }
+    function urlDecode() {
+        try {
+            document.getElementById('urlOutput').value = decodeURIComponent(document.getElementById('urlInput').value);
+        } catch (e) {
+            document.getElementById('urlOutput').value = '오류: 잘못된 URL 인코딩입니다.';
+        }
+    }
+
+    function genUuids() {
+        const n = Math.min(50, Math.max(1, parseInt(document.getElementById('uuidCount').value || '1', 10)));
+        const list = [];
+        for (let i = 0; i < n; i++) {
+            list.push(crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = Math.random() * 16 | 0;
+                return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+            }));
+        }
+        document.getElementById('uuidOutput').value = list.join('\n');
+    }
+
+    function setNowTs() {
+        document.getElementById('tsInput').value = Math.floor(Date.now() / 1000);
+        convertTs();
+    }
+    function convertTs() {
+        const raw = document.getElementById('tsInput').value.trim();
+        const out = document.getElementById('tsOutput');
+        const num = Number(raw);
+        if (!raw || Number.isNaN(num)) {
+            out.textContent = '유효한 숫자 타임스탬프를 입력하세요.';
+            return;
+        }
+        const ms = raw.length >= 13 ? num : num * 1000;
+        const d = new Date(ms);
+        out.innerHTML = '';
+        [
+            'KST (로컬): ' + d.toLocaleString('ko-KR'),
+            'ISO (UTC): ' + d.toISOString(),
+            'Epoch (초): ' + Math.floor(ms / 1000),
+            'Epoch (ms): ' + ms
+        ].forEach(line => {
+            const div = document.createElement('div');
+            div.textContent = line;
+            out.appendChild(div);
+        });
+    }
+</script>
+<script>
+    (function () {
+        const btn = document.getElementById('mobileMenuBtn');
+        const menu = document.getElementById('mobileMenu');
+        if (!btn || !menu) return;
+        btn.addEventListener('click', function () {
+            const isHidden = menu.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', String(!isHidden));
+        });
+    })();
+</script>
+<script>
+    (function () {
+        function updateThemeButtons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+                btn.textContent = isDark ? '☀️' : '🌙';
+                btn.setAttribute('title', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+                btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+            });
+        }
+        window.toggleTechNoteTheme = function () {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('tech-note-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            updateThemeButtons();
+        };
+        updateThemeButtons();
+    })();
+</script>
+<script>
+    function arrayBufferToBase64(buffer) {
+        const bytes = new Uint8Array(buffer);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+    }
+
+    function base64UrlToBytes(b64url) {
+        const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
+        const bin = atob(b64 + pad);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+    }
+
+    function encodeSshMpint(bytes) {
+        let start = 0;
+        while (start < bytes.length - 1 && bytes[start] === 0) start++;
+        let trimmed = bytes.slice(start);
+        if (trimmed[0] & 0x80) {
+            const padded = new Uint8Array(trimmed.length + 1);
+            padded[0] = 0;
+            padded.set(trimmed, 1);
+            trimmed = padded;
+        }
+        return encodeSshBytes(trimmed);
+    }
+
+    function encodeSshBytes(bytes) {
+        const len = bytes.length;
+        const out = new Uint8Array(4 + len);
+        out[0] = (len >>> 24) & 0xff;
+        out[1] = (len >>> 16) & 0xff;
+        out[2] = (len >>> 8) & 0xff;
+        out[3] = len & 0xff;
+        out.set(bytes, 4);
+        return out;
+    }
+
+    function concatBytes(arrays) {
+        const total = arrays.reduce((sum, a) => sum + a.length, 0);
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const a of arrays) {
+            out.set(a, offset);
+            offset += a.length;
+        }
+        return out;
+    }
+
+    function wrapPem(b64, label) {
+        const lines = b64.match(/.{1,64}/g) || [];
+        return '-----BEGIN ' + label + '-----\n' + lines.join('\n') + '\n-----END ' + label + '-----';
+    }
+
+    async function generateSshKey() {
+        const bits = parseInt(document.getElementById('sshBits').value, 10) || 4096;
+        const comment = (document.getElementById('sshComment').value || 'tech-note').trim();
+        const statusEl = document.getElementById('sshStatus');
+        const btn = document.getElementById('genSshBtn');
+
+        if (!window.crypto || !window.crypto.subtle) {
+            statusEl.textContent = '이 브라우저는 Web Crypto API(HTTPS/localhost)를 지원하지 않습니다.';
+            statusEl.className = 'text-xs font-medium text-rose-600';
+            return;
+        }
+
+        btn.disabled = true;
+        statusEl.textContent = 'RSA-' + bits + ' 키 생성 중...';
+        statusEl.className = 'text-xs font-medium text-amber-600';
+
+        try {
+            const keyPair = await window.crypto.subtle.generateKey(
+                {
+                    name: 'RSASSA-PKCS1-v1_5',
+                    modulusLength: bits,
+                    publicExponent: new Uint8Array([1, 0, 1]),
+                    hash: 'SHA-256'
+                },
+                true,
+                ['sign', 'verify']
+            );
+
+            // Private key (PKCS#8 PEM)
+            const pkcs8 = await window.crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+            const privPem = wrapPem(arrayBufferToBase64(pkcs8), 'PRIVATE KEY');
+
+            // Public key (OpenSSH ssh-rsa)
+            const jwk = await window.crypto.subtle.exportKey('jwk', keyPair.publicKey);
+            const algoBytes = new TextEncoder().encode('ssh-rsa');
+            const eBytes = base64UrlToBytes(jwk.e);
+            const nBytes = base64UrlToBytes(jwk.n);
+            const sshBlob = concatBytes([
+                encodeSshBytes(algoBytes),
+                encodeSshMpint(eBytes),
+                encodeSshMpint(nBytes)
+            ]);
+            const pubOpenSsh = 'ssh-rsa ' + arrayBufferToBase64(sshBlob.buffer) + (comment ? ' ' + comment : '');
+
+            document.getElementById('sshPubOutput').value = pubOpenSsh;
+            document.getElementById('sshPrivOutput').value = privPem;
+            statusEl.textContent = '생성 완료 (RSA-' + bits + ')';
+            statusEl.className = 'text-xs font-medium text-emerald-600';
+        } catch (err) {
+            statusEl.textContent = '생성 오류: ' + err.message;
+            statusEl.className = 'text-xs font-medium text-rose-600';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function downloadSshKey(textareaId, filename) {
+        const val = document.getElementById(textareaId).value;
+        if (!val) return;
+        const blob = new Blob([val + '\n'], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>

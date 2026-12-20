@@ -63,7 +63,8 @@ public class WebConfig implements WebMvcConfigurer {
                         "/favicon.ico",
                         "/.well-known/**",
                         "/myip",
-                        "/myip/raw"
+                        "/myip/raw",
+                        "/tools"
                 );
     }
 }

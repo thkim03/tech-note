@@ -66,6 +66,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/properties.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/nginx.min.js"></script>
+    <style media="print">
+        header, #mobileMenu, #comments, footer, .no-print, button, form { display: none !important; }
+        body { background: #fff !important; color: #000 !important; }
+        main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+        article, section { border: none !important; box-shadow: none !important; padding: 0 !important; }
+        pre { white-space: pre-wrap !important; word-break: break-all !important; }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800">
 <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
@@ -73,6 +80,7 @@
         <div class="flex items-center gap-4 sm:gap-5 min-w-0">
             <a th:href="@{/posts}" class="font-bold text-base sm:text-xl text-emerald-600 whitespace-nowrap shrink-0">🍃 TECH-NOTE</a>
             <a th:href="@{/boards}" class="hidden md:inline text-sm text-slate-600 hover:text-emerald-600 whitespace-nowrap shrink-0">게시판</a>
+                <a th:href="@{/tools}" class="hidden md:inline text-sm text-slate-600 hover:text-emerald-600 whitespace-nowrap shrink-0">🛠️ 도구</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="hidden md:inline text-sm text-amber-700 hover:text-amber-800 whitespace-nowrap shrink-0">회원 관리</a>
         </div>
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -102,6 +110,7 @@
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">⚙️ 게시판 관리</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">👥 회원 관리</a>
             <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
+            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🛠️ 개발 도구</a>
             <div sec:authorize="isAuthenticated()" class="border-t border-slate-100 pt-2 mt-2 space-y-1">
                 <a th:href="@{/mypage}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">👤 내 정보 (마이페이지)</a>
                 <form th:action="@{/logout}" method="post">
@@ -171,6 +180,16 @@
         </div>
 
         <!-- 기본 본문 SSR 출력(JS 실패/비활성 fallback) 및 하이라이팅 대상 영역 -->
+        <div class="no-print flex items-center justify-end gap-2 mt-4 mb-2">
+            <button type="button" id="exportMdBtn"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition">
+                📥 .md 내보내기
+            </button>
+            <button type="button" onclick="window.print()"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition">
+                🖨️ 인쇄 / PDF
+            </button>
+        </div>
         <div id="post-content"
              class="py-6 min-h-[140px] whitespace-pre-wrap break-words text-[15px] leading-7 text-slate-800"
              th:text="${post.content}"></div>
@@ -250,6 +269,7 @@
         if (!contentEl) return;
 
         const rawText = contentEl.textContent || '';
+        window.__rawPostContent = rawText;
         if (!rawText) return;
 
         try {
@@ -321,7 +341,9 @@
 
     function appendCodeBlock(container, lang, codeText) {
         const wrapper = document.createElement('div');
-        wrapper.className = 'my-4 rounded-xl overflow-hidden border border-slate-700 bg-[#282c34] shadow-sm';
+        wrapper.className = 'mt-3 mb-9 rounded-xl overflow-hidden border border-slate-700 bg-[#282c34] shadow-sm';
+        wrapper.style.marginTop = '12px';
+        wrapper.style.marginBottom = '40px';
 
         const header = document.createElement('div');
         header.className = 'flex items-center justify-between px-4 py-2 bg-[#21252b] border-b border-slate-700/80 text-xs';
@@ -417,6 +439,29 @@
             updateThemeButtons();
         };
         updateThemeButtons();
+    })();
+</script>
+<script>
+    (function () {
+        const exportBtn = document.getElementById('exportMdBtn');
+        if (!exportBtn) return;
+        exportBtn.addEventListener('click', function () {
+            const titleEl = document.querySelector('h1');
+            const title = titleEl ? titleEl.textContent.trim() : 'tech-note-post';
+            const rawEl = document.getElementById('post-content');
+            const bodyText = (window.__rawPostContent !== undefined) ? window.__rawPostContent : (rawEl ? rawEl.textContent : '');
+            const mdContent = '# ' + title + '\n\n' + bodyText + '\n';
+            const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeName = title.replace(/[\\/:*?"<>|]/g, '_').slice(0, 60) || 'tech-note-post';
+            a.href = url;
+            a.download = safeName + '.md';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
     })();
 </script>
 </body>

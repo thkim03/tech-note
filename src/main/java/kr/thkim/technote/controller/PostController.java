@@ -7,6 +7,7 @@ import kr.thkim.technote.dto.PostForm;
 import kr.thkim.technote.security.CustomUserDetails;
 import kr.thkim.technote.service.BoardService;
 import kr.thkim.technote.service.PostService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -88,7 +89,10 @@ public class PostController {
     @GetMapping("/posts/{id}")
     public String detail(@PathVariable Long id,
                          @AuthenticationPrincipal CustomUserDetails userDetails,
+                         HttpServletRequest request,
                          Model model) {
+        // 비로그인 상태에서 하단 CSRF 토큰 폼 렌더링 전 세션을 미리 생성하여 IllegalStateException 방지
+        request.getSession(true);
         Post post = postService.getPostAndIncreaseView(id);
         boolean isLiked = userDetails != null && postService.hasLikedPost(id, userDetails.getUsername());
 

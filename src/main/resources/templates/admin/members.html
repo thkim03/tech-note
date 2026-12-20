@@ -63,6 +63,8 @@
                    class="text-sm font-medium text-amber-700 hover:bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap transition">⚙️ 게시판 관리</a>
                 <a th:href="@{/admin/members}"
                    class="text-sm font-bold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap">👥 회원 관리</a>
+                            <a th:href="@{/tools}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">🛠️ 도구</a>
             </nav>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -93,6 +95,7 @@
             <a th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">⚙️ 게시판 관리</a>
             <a th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-800 bg-amber-50 font-bold">👥 회원 관리</a>
             <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
+            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🛠️ 개발 도구</a>
             <div class="border-t border-slate-100 pt-2 mt-2 space-y-1">
                 <a th:href="@{/mypage}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">👤 내 정보 (마이페이지)</a>
                 <form th:action="@{/logout}" method="post">

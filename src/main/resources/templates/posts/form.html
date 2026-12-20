@@ -74,6 +74,7 @@
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">⚙️ 게시판 관리</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">👥 회원 관리</a>
             <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
+            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🛠️ 개발 도구</a>
         </nav>
     </div>
 </header>
@@ -202,6 +203,21 @@
                     </div>
                 </div>
 
+                <div id="draftBanner" class="hidden mb-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center justify-between gap-2">
+                    <span>💾 이전에 작성하던 임시저장 내용이 있습니다.</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" id="restoreDraftBtn" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-medium">불러오기</button>
+                        <button type="button" id="clearDraftBtn" class="px-2 py-1 rounded border border-amber-300 hover:bg-amber-100 text-amber-800 font-medium">삭제</button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 mb-2">
+                    <button type="button" id="tabWriteBtn"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">작성</button>
+                    <button type="button" id="tabPreviewBtn"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">미리보기</button>
+                    <span id="draftStatus" class="ml-auto text-[11px] text-slate-400"></span>
+                </div>
+                <div id="previewPane" class="hidden w-full min-h-[280px] p-4 rounded-xl border border-slate-200 bg-white text-[15px] leading-7 text-slate-800 mb-2 overflow-x-auto"></div>
                 <textarea id="contentTextarea" th:field="*{content}" rows="12" maxlength="50000"
                           placeholder="내용을 입력하세요... (상단 드롭다운으로 코드 블록을 삽입하거나 ```언어명 으로 감싸면 문법 강조와 복사 버튼이 자동 적용됩니다)"
                           class="w-full border border-slate-200 rounded-lg p-3 text-sm font-mono leading-relaxed focus:outline-none focus:border-emerald-500"></textarea>
@@ -359,6 +375,134 @@
             updateThemeButtons();
         };
         updateThemeButtons();
+    })();
+</script>
+<script>
+    (function () {
+        const DRAFT_KEY = 'tech-note-post-draft';
+        const titleEl = document.querySelector('input[name="title"]');
+        const contentEl = document.getElementById('contentTextarea') || document.querySelector('textarea');
+        const previewPane = document.getElementById('previewPane');
+        const tabWriteBtn = document.getElementById('tabWriteBtn');
+        const tabPreviewBtn = document.getElementById('tabPreviewBtn');
+        const draftBanner = document.getElementById('draftBanner');
+        const restoreBtn = document.getElementById('restoreDraftBtn');
+        const clearBtn = document.getElementById('clearDraftBtn');
+        const draftStatus = document.getElementById('draftStatus');
+        const formEl = contentEl ? contentEl.closest('form') : null;
+
+        if (!contentEl || !previewPane || !tabWriteBtn || !tabPreviewBtn) return;
+
+        function renderPreview(raw) {
+            previewPane.textContent = '';
+            if (!raw || !raw.trim()) {
+                const empty = document.createElement('p');
+                empty.className = 'text-sm text-slate-400';
+                empty.textContent = '미리볼 내용이 없습니다.';
+                previewPane.appendChild(empty);
+                return;
+            }
+            const codeRegex = /```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g;
+            let lastIndex = 0;
+            let match;
+            while ((match = codeRegex.exec(raw)) !== null) {
+                if (match.index > lastIndex) {
+                    appendText(raw.slice(lastIndex, match.index));
+                }
+                const lang = (match[1] || 'text').toUpperCase();
+                const codeText = match[2].replace(/\r?\n$/, '');
+                const wrap = document.createElement('div');
+                wrap.className = 'rounded-xl overflow-hidden border border-slate-700 bg-[#282c34] shadow-sm';
+                wrap.style.marginTop = '12px';
+                wrap.style.marginBottom = '32px';
+
+                const header = document.createElement('div');
+                header.className = 'px-4 py-2 bg-slate-800 text-[11px] font-bold text-emerald-400 tracking-wider';
+                header.textContent = lang;
+
+                const pre = document.createElement('pre');
+                pre.className = 'm-0 p-4 overflow-x-auto text-[13px] leading-6 text-slate-100 font-mono';
+                const code = document.createElement('code');
+                code.textContent = codeText;
+                pre.appendChild(code);
+
+                wrap.appendChild(header);
+                wrap.appendChild(pre);
+                previewPane.appendChild(wrap);
+                lastIndex = codeRegex.lastIndex;
+            }
+            if (lastIndex < raw.length) {
+                appendText(raw.slice(lastIndex));
+            }
+        }
+
+        function appendText(text) {
+            const p = document.createElement('p');
+            p.className = 'whitespace-pre-line break-words text-[15px] leading-7 text-slate-800';
+            p.textContent = text;
+            previewPane.appendChild(p);
+        }
+
+        tabWriteBtn.addEventListener('click', function () {
+            contentEl.classList.remove('hidden');
+            previewPane.classList.add('hidden');
+            tabWriteBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+            tabPreviewBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        });
+
+        tabPreviewBtn.addEventListener('click', function () {
+            renderPreview(contentEl.value);
+            contentEl.classList.add('hidden');
+            previewPane.classList.remove('hidden');
+            tabPreviewBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+            tabWriteBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        });
+
+        try {
+            const saved = localStorage.getItem(DRAFT_KEY);
+            if (saved && !contentEl.value.trim() && draftBanner) {
+                draftBanner.classList.remove('hidden');
+            }
+        } catch (e) {}
+
+        let timer;
+        function scheduleSave() {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                try {
+                    const data = { title: titleEl ? titleEl.value : '', content: contentEl.value };
+                    if (data.title.trim() || data.content.trim()) {
+                        localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+                        if (draftStatus) draftStatus.textContent = '임시저장됨';
+                    }
+                } catch (e) {}
+            }, 600);
+        }
+        contentEl.addEventListener('input', scheduleSave);
+        if (titleEl) titleEl.addEventListener('input', scheduleSave);
+
+        if (restoreBtn) {
+            restoreBtn.addEventListener('click', function () {
+                try {
+                    const data = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
+                    if (titleEl && data.title) titleEl.value = data.title;
+                    if (data.content) contentEl.value = data.content;
+                    draftBanner.classList.add('hidden');
+                    if (draftStatus) draftStatus.textContent = '복구됨';
+                } catch (e) {}
+            });
+        }
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+                draftBanner.classList.add('hidden');
+            });
+        }
+        if (formEl) {
+            formEl.addEventListener('submit', function () {
+                try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+            });
+        }
     })();
 </script>
 </body>

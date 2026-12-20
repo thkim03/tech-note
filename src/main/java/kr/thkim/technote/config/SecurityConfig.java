@@ -82,7 +82,8 @@ public class SecurityConfig {
                     "/error",
                     "/uploads/**",
                     "/myip",
-                    "/myip/raw"
+                    "/myip/raw",
+                    "/tools"
                 ).permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
