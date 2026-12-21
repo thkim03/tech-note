@@ -71,7 +71,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <div sec:authorize="isAnonymous()" class="flex items-center gap-1.5 sm:gap-2">
+            <div sec:authorize="isAnonymous()" class="hidden sm:flex items-center gap-1.5 sm:gap-2">
                 <a th:href="@{/login}"
                    class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap shrink-0">로그인</a>
                 <a th:href="@{/signup}"
@@ -122,6 +122,10 @@
                 <form th:action="@{/logout}" method="post">
                     <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50">로그아웃</button>
                 </form>
+            </div>
+            <div sec:authorize="isAnonymous()" class="border-t border-slate-100 pt-2 mt-2 flex flex-col gap-1.5 sm:hidden">
+                <a th:href="@{/login}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 text-center border border-slate-200">로그인</a>
+                <a th:href="@{/signup}" class="block px-3 py-2 rounded-lg text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 text-center">회원가입</a>
             </div>
         </nav>
     </div>
@@ -188,21 +192,25 @@
             </a>
         </div>
 
-        <form th:action="@{/posts}" method="get" class="flex flex-wrap sm:flex-nowrap justify-end gap-2">
+        <form th:action="@{/posts}" method="get" class="flex flex-col sm:flex-row sm:justify-end gap-2">
             <input type="hidden" name="board" th:value="${selectedBoardSlug}">
             <input type="hidden" name="tag" th:value="${selectedTag}">
             <input type="hidden" name="page" value="0">
-            <select name="sort" onchange="this.form.submit()"
-                    class="shrink-0 whitespace-nowrap bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm">
-                <option value="latest" th:selected="${sort == 'latest'}">최신순</option>
-                <option value="likes" th:selected="${sort == 'likes'}">인기순</option>
-                <option value="views" th:selected="${sort == 'views'}">조회순</option>
-            </select>
-            <input type="text" name="keyword" th:value="${keyword}" placeholder="제목, 내용, 작성자, 태그 검색..."
-                   class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm flex-1 sm:flex-none sm:w-64 focus:outline-none focus:border-emerald-500">
-            <button type="submit" class="bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm hover:bg-slate-700">
-                검색
-            </button>
+            <div class="flex justify-end">
+                <select name="sort" onchange="this.form.submit()"
+                        class="shrink-0 whitespace-nowrap bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm">
+                    <option value="latest" th:selected="${sort == 'latest'}">최신순</option>
+                    <option value="likes" th:selected="${sort == 'likes'}">인기순</option>
+                    <option value="views" th:selected="${sort == 'views'}">조회순</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="제목, 내용, 작성자, 태그 검색..."
+                       class="flex-1 min-w-0 sm:flex-none sm:w-64 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-500">
+                <button type="submit" class="shrink-0 whitespace-nowrap bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm hover:bg-slate-700">
+                    검색
+                </button>
+            </div>
         </form>
     </div>
 
