@@ -17,245 +17,290 @@
             } catch (e) {}
         })();
     </script>
-    <style>
-        html.dark body { background-color: #0f172a !important; color: #e2e8f0 !important; }
-        html.dark header { background-color: #1e293b !important; border-color: #334155 !important; }
-        html.dark #mobileMenu { background-color: #1e293b !important; border-color: #334155 !important; }
-        html.dark .bg-white { background-color: #1e293b !important; }
-        html.dark .bg-slate-50 { background-color: #0f172a !important; }
-        html.dark .bg-slate-100 { background-color: #334155 !important; }
-        html.dark .border-slate-100,
-        html.dark .border-slate-200,
-        html.dark .border-slate-300 { border-color: #334155 !important; }
-        html.dark .text-slate-900,
-        html.dark .text-slate-800 { color: #f1f5f9 !important; }
-        html.dark .text-slate-700,
-        html.dark .text-slate-600 { color: #cbd5e1 !important; }
-        html.dark .text-slate-500,
-        html.dark .text-slate-400 { color: #94a3b8 !important; }
-        html.dark input,
-        html.dark select,
-        html.dark textarea {
-            background-color: #0f172a !important;
-            color: #f1f5f9 !important;
-            border-color: #475569 !important;
-        }
-        html.dark input::placeholder,
-        html.dark textarea::placeholder { color: #64748b !important; }
-        html.dark table thead { background-color: #0f172a !important; }
-        html.dark table tbody tr:hover { background-color: #273449 !important; }
-        html.dark .hover\:bg-slate-50:hover,
-        html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
-    </style>
-
-    <!-- Highlight.js 테마 및 코어 라이브러리 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/yaml.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/sql.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/bash.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/gradle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/javascript.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/typescript.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/python.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/xml.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/css.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/json.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/properties.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/nginx.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/code-block-pro.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+    <script type="module" th:src="@{/js/code-block-pro.js}"></script>
     <style media="print">
         header, #mobileMenu, #comments, footer, .no-print, button, form { display: none !important; }
         body { background: #fff !important; color: #000 !important; }
         main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
         article, section { border: none !important; box-shadow: none !important; padding: 0 !important; }
-        pre { white-space: pre-wrap !important; word-break: break-all !important; }
+        pre { white-space: pre-wrap !important; word-break: break-word !important; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800">
-<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-    <div class="max-w-4xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-4 sm:gap-5 min-w-0">
-            <a th:href="@{/posts}" class="font-bold text-base sm:text-xl text-emerald-600 whitespace-nowrap shrink-0">🍃 TECH-NOTE</a>
-            <a th:href="@{/boards}" class="hidden md:inline text-sm text-slate-600 hover:text-emerald-600 whitespace-nowrap shrink-0">게시판</a>
-                <a th:href="@{/tools}" class="hidden md:inline text-sm text-slate-600 hover:text-emerald-600 whitespace-nowrap shrink-0">🛠️ 도구</a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="hidden md:inline text-sm text-amber-700 hover:text-amber-800 whitespace-nowrap shrink-0">회원 관리</a>
-        </div>
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-            <a sec:authorize="isAuthenticated()" th:href="@{/mypage}"
-               class="hidden sm:inline-flex items-center gap-1 text-sm text-slate-700 hover:text-emerald-600 font-medium whitespace-nowrap shrink-0">
-                👤 <span class="hidden sm:inline"><strong sec:authentication="principal.nickname">닉네임</strong>님 · </span>마이페이지
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+<header class="tn-header border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-5 min-w-0">
+            <a th:href="@{/posts}" class="flex items-center gap-1.5 font-extrabold text-base sm:text-lg tracking-tight text-emerald-600 whitespace-nowrap shrink-0">
+                <span>🍃</span><span>TECH-NOTE</span>
             </a>
+            <nav class="hidden md:flex items-center gap-1 shrink-0">
+                <a th:href="@{/posts}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">전체 글</a>
+                <a th:href="@{/boards}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">게시판</a>
+                <a th:href="@{/tools}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">🛠️ 도구</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}"
+                   class="text-sm font-medium text-amber-700 hover:bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap transition">⚙️ 게시판 관리</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}"
+                   class="text-sm font-medium text-amber-700 hover:bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap transition">👥 회원 관리</a>
+            </nav>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
             <a th:href="@{/boards/{slug}(slug=${post.board.slug})}"
-               class="text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0">← 목록</a>
-                        <button type="button" data-theme-toggle onclick="toggleTechNoteTheme()"
+               class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">
+                ← 목록
+            </a>
+
+            <div sec:authorize="isAnonymous()" class="hidden sm:flex items-center gap-1.5">
+                <a th:href="@{/login}"
+                   class="text-sm font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">로그인</a>
+            </div>
+
+            <a sec:authorize="isAuthenticated()" th:href="@{/mypage}"
+               class="hidden sm:inline-flex items-center gap-1.5 text-sm text-slate-700 hover:text-emerald-600 font-medium px-2.5 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">
+                <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center justify-center text-xs font-bold"
+                      th:text="${#strings.isEmpty(#authentication.principal.nickname)} ? 'U' : ${#strings.substring(#authentication.principal.nickname, 0, 1)}">U</span>
+                <strong sec:authentication="principal.nickname">닉네임</strong>
+            </a>
+
+            <button type="button" data-theme-toggle onclick="toggleTechNoteTheme()"
                     aria-label="다크 모드로 전환" title="다크 모드로 전환"
-                    class="inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 text-sm leading-none shrink-0 transition">
+                    class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 text-sm shrink-0 transition">
                 🌙
             </button>
             <button type="button" id="mobileMenuBtn" aria-label="메뉴 열기" aria-expanded="false"
-                    class="md:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
+                    class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
             </button>
         </div>
     </div>
-    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-3 py-2.5 space-y-1 shadow-sm">
+
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
         <nav class="flex flex-col space-y-1">
             <a th:href="@{/posts}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">전체 글</a>
             <a th:href="@{/boards}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">게시판</a>
+            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🛠️ 개발 도구</a>
+            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">⚙️ 게시판 관리</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">👥 회원 관리</a>
-            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
-            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🛠️ 개발 도구</a>
             <div sec:authorize="isAuthenticated()" class="border-t border-slate-100 pt-2 mt-2 space-y-1">
-                <a th:href="@{/mypage}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">👤 내 정보 (마이페이지)</a>
+                <a th:href="@{/mypage}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">👤 마이페이지</a>
                 <form th:action="@{/logout}" method="post">
                     <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50">로그아웃</button>
                 </form>
+            </div>
+            <div sec:authorize="isAnonymous()" class="border-t border-slate-100 pt-2 mt-2">
+                <a th:href="@{/login}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 text-center border border-slate-200">로그인</a>
             </div>
         </nav>
     </div>
 </header>
 
-<main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
-    <!-- 게시글 본문 카드 -->
-    <section class="bg-white rounded-xl border border-slate-200 p-6 md:p-8 shadow-sm">
-        <div class="flex items-center justify-between mb-4">
+<main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+    <!-- 브레드크럼 -->
+    <nav class="no-print flex items-center justify-between gap-2 text-xs text-slate-500 px-1" aria-label="경로">
+        <div class="flex items-center gap-1.5 min-w-0">
+            <a th:href="@{/posts}" class="hover:text-emerald-600 transition shrink-0">전체 글</a>
+            <span class="text-slate-300">/</span>
             <a th:href="@{/boards/{slug}(slug=${post.board.slug})}"
-               class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-md inline-flex items-center gap-1 transition">
+               class="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-emerald-600 truncate transition">
                 <span th:text="${post.board.icon}">💬</span>
                 <span th:text="${post.board.name}">게시판</span>
             </a>
+        </div>
+        <a th:href="@{/boards/{slug}(slug=${post.board.slug})}"
+           class="text-slate-500 hover:text-slate-900 font-medium shrink-0 transition">
+            ← 목록으로
+        </a>
+    </nav>
 
-            <!-- 본인 게시글(수정·삭제) 또는 관리자(삭제) 버튼 표시 -->
-            <div sec:authorize="isAuthenticated()" class="flex gap-2">
-                <a th:if="${#authentication.name == post.member.username}"
-                   th:href="@{/posts/{id}/edit(id=${post.id})}"
-                   class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50">수정</a>
-                <form th:if="${#authentication.name == post.member.username or #authentication.principal.admin}"
-                      th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
-                      onsubmit="return confirm('정말 이 게시글을 삭제하시겠습니까?');">
-                    <button type="submit"
-                            th:text="${#authentication.name == post.member.username} ? '삭제' : '관리자 삭제'"
-                            class="text-xs px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50">
-                        삭제
+    <!-- 게시글 본문 카드 -->
+    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- 아티클 헤더 -->
+        <div class="px-6 sm:px-8 pt-6 sm:pt-8 pb-5 border-b border-slate-100 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <a th:href="@{/boards/{slug}(slug=${post.board.slug})}"
+                   class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5 transition">
+                    <span th:text="${post.board.icon}">💬</span>
+                    <span th:text="${post.board.name}">게시판</span>
+                </a>
+
+                <!-- 본인 게시글(수정·삭제) 또는 관리자(삭제) -->
+                <div sec:authorize="isAuthenticated()" class="no-print flex items-center gap-1.5">
+                    <a th:if="${#authentication.name == post.member.username}"
+                       th:href="@{/posts/{id}/edit(id=${post.id})}"
+                       class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                        수정
+                    </a>
+                    <form th:if="${#authentication.name == post.member.username or #authentication.principal.admin}"
+                          th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+                          onsubmit="return confirm('정말 이 게시글을 삭제하시겠습니까?');">
+                        <button type="submit"
+                                th:text="${#authentication.name == post.member.username} ? '삭제' : '관리자 삭제'"
+                                class="text-xs font-medium px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition">
+                            삭제
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 leading-snug break-words"
+                th:text="${post.title}">제목</h1>
+
+            <!-- 작성자 메타 + 문서 유틸리티 버튼 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-2.5 text-xs text-slate-500">
+                    <span class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 inline-flex items-center justify-center font-bold text-xs shrink-0"
+                          th:text="${#strings.isEmpty(post.member.nickname)} ? 'U' : ${#strings.substring(post.member.nickname, 0, 1)}">U</span>
+                    <div class="leading-tight">
+                        <div class="font-semibold text-slate-800 text-sm" th:text="${post.member.nickname}">작성자</div>
+                        <div class="flex items-center gap-2 mt-0.5 text-[11.5px] text-slate-500 tabular-nums">
+                            <time th:text="${#temporals.format(post.createdAt, 'yyyy.MM.dd HH:mm')}">2026.01.01 12:00</time>
+                            <span class="text-slate-300">·</span>
+                            <span>조회 <strong class="text-slate-700" th:text="${post.viewCount}">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="no-print flex items-center gap-1.5">
+                    <button type="button" id="exportMdBtn"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-600 transition">
+                        📥 .md 내보내기
                     </button>
-                </form>
+                    <button type="button" onclick="window.print()"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-600 transition">
+                        🖨️ 인쇄 / PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- 게시글 해시태그 -->
+            <div th:if="${!#lists.isEmpty(post.postTags)}" class="flex flex-wrap gap-1.5 pt-1">
+                <a th:each="pt : ${post.postTags}"
+                   th:href="@{/posts(tag=${pt.tag.name})}"
+                   th:text="'#' + ${pt.tag.name}"
+                   class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 transition">
+                    #SpringBoot
+                </a>
             </div>
         </div>
 
-        <h1 class="text-2xl font-bold text-slate-900 mb-3" th:text="${post.title}">제목</h1>
-
-        <div class="flex items-center gap-3 text-xs text-slate-500 pb-5 border-b border-slate-100">
-            <span class="font-semibold text-slate-700" th:text="${post.member.nickname}">작성자</span>
-            <span>·</span>
-            <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span>
-            <span>·</span>
-            <span>조회 <strong th:text="${post.viewCount}">0</strong></span>
-        </div>
-
-        <!-- 게시글 해시태그 -->
-        <div th:if="${!#lists.isEmpty(post.postTags)}" class="flex flex-wrap gap-1.5 pt-4">
-            <a th:each="pt : ${post.postTags}"
-               th:href="@{/posts(tag=${pt.tag.name})}"
-               th:text="'#' + ${pt.tag.name}"
-               class="text-xs font-medium px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 transition">
-                #SpringBoot
-            </a>
-        </div>
-
-        <!-- 첨부 이미지 출력 -->
-        <div th:if="${post.imageUrl != null}" class="pt-6">
-            <figure class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center">
+        <!-- 아티클 본문 -->
+        <div class="px-6 sm:px-8 py-6 sm:py-8">
+            <!-- 첨부 이미지 -->
+            <figure th:if="${post.imageUrl != null}"
+                    class="mb-6 bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center">
                 <img th:src="${post.imageUrl}" th:alt="${post.originalFileName}"
-                     class="max-h-[480px] rounded-lg object-contain">
+                     class="max-h-[500px] rounded-lg object-contain">
                 <figcaption th:if="${post.originalFileName != null}"
                             class="text-xs text-slate-400 mt-2"
                             th:text="${post.originalFileName}">첨부 이미지</figcaption>
             </figure>
+
+            <!-- SSR Fallback 본문 및 Shiki Code Block Pro 렌더링 대상 -->
+            <div id="post-content"
+                 class="min-h-[140px] whitespace-pre-wrap break-words text-[15.5px] leading-7 text-slate-800"
+                 th:text="${post.content}"></div>
         </div>
 
-        <!-- 기본 본문 SSR 출력(JS 실패/비활성 fallback) 및 하이라이팅 대상 영역 -->
-        <div class="no-print flex items-center justify-end gap-2 mt-4 mb-2">
-            <button type="button" id="exportMdBtn"
-                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition">
-                📥 .md 내보내기
-            </button>
-            <button type="button" onclick="window.print()"
-                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition">
-                🖨️ 인쇄 / PDF
-            </button>
-        </div>
-        <div id="post-content"
-             class="py-6 min-h-[140px] whitespace-pre-wrap break-words text-[15px] leading-7 text-slate-800"
-             th:text="${post.content}"></div>
+        <!-- 아티클 푸터 (추천 토글 & 목록 링크) -->
+        <div class="px-6 sm:px-8 py-5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <a th:href="@{/boards/{slug}(slug=${post.board.slug})}"
+               class="no-print order-2 sm:order-1 text-xs font-medium text-slate-500 hover:text-slate-900 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition">
+                ← 게시판 목록
+            </a>
 
-        <!-- 회원별 중복 방지 추천/취소 토글 버튼 -->
-        <div class="pt-4 border-t border-slate-100 flex flex-col items-center gap-1.5">
-            <form th:action="@{/posts/{id}/like(id=${post.id})}" method="post">
-                <button type="submit"
-                        th:classappend="${isLiked} ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'"
-                        class="flex items-center gap-2 px-5 py-2.5 rounded-full border font-semibold text-sm transition">
-                    <span th:text="${isLiked} ? '👍 추천됨' : '👍 추천하기'">👍 추천하기</span>
-                    (<span th:text="${post.likeCount}">0</span>)
-                </button>
-            </form>
-            <span sec:authorize="isAuthenticated()" th:if="${isLiked}" class="text-[11px] text-slate-400">
-                이미 추천한 게시글입니다. 다시 누르면 추천이 취소됩니다.
-            </span>
+            <div class="order-1 sm:order-2 flex flex-col items-center gap-1">
+                <form th:action="@{/posts/{id}/like(id=${post.id})}" method="post">
+                    <button type="submit"
+                            th:classappend="${isLiked} ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 shadow-sm' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border font-semibold text-sm transition">
+                        <span th:text="${isLiked} ? '👍 추천됨' : '👍 추천하기'">👍 추천하기</span>
+                        <span class="tabular-nums font-bold" th:text="${post.likeCount}">0</span>
+                    </button>
+                </form>
+                <span sec:authorize="isAuthenticated()" th:if="${isLiked}" class="text-[11px] text-slate-400">
+                    다시 누르면 추천이 취소됩니다.
+                </span>
+            </div>
+
+            <a th:href="@{/posts}"
+               class="no-print order-3 text-xs font-medium text-slate-500 hover:text-slate-900 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition">
+                전체 글 보기 →
+            </a>
         </div>
-    </section>
+    </article>
 
     <!-- 댓글 영역 -->
-    <section class="bg-white rounded-xl border border-slate-200 p-6 md:p-8 shadow-sm">
-        <h3 class="font-bold text-lg mb-4">
-            댓글 <span class="text-emerald-600" th:text="${#lists.size(post.comments)}">0</span>개
-        </h3>
+    <section id="comments" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+                <span>댓글</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums"
+                      th:text="${#lists.size(post.comments)}">0</span>
+            </h3>
+        </div>
 
         <form sec:authorize="isAuthenticated()"
               th:action="@{/posts/{id}/comments(id=${post.id})}" th:object="${commentForm}" method="post"
-              class="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-            <div class="text-xs text-slate-600">
-                작성자: <strong class="text-slate-900" sec:authentication="principal.nickname">닉네임</strong>
+              class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+                <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center justify-center font-bold text-[11px]"
+                      th:text="${#strings.isEmpty(#authentication.principal.nickname)} ? 'U' : ${#strings.substring(#authentication.principal.nickname, 0, 1)}">U</span>
+                <strong class="text-slate-900" sec:authentication="principal.nickname">닉네임</strong>
+                <span class="text-slate-400">님으로 작성</span>
             </div>
-            <textarea th:field="*{content}" rows="3" placeholder="댓글을 입력하세요..." required
-                      class="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm focus:outline-none focus:border-emerald-500"></textarea>
+            <textarea th:field="*{content}" rows="3" placeholder="따뜻하고 유익한 댓글을 남겨보세요..." required
+                      class="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm leading-relaxed focus:outline-none focus:border-emerald-500 transition"></textarea>
             <div class="flex justify-end">
                 <button type="submit"
-                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition">
                     댓글 등록
                 </button>
             </div>
         </form>
 
         <div sec:authorize="isAnonymous()"
-             class="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200 text-center text-sm text-slate-600">
+             class="bg-slate-50 p-5 rounded-xl border border-slate-200 text-center text-sm text-slate-600">
             댓글을 작성하려면 <a th:href="@{/login}" class="text-emerald-600 font-semibold hover:underline">로그인</a>이 필요합니다.
         </div>
 
-        <div class="divide-y divide-slate-100">
-            <div th:each="comment : ${post.comments}" class="py-4 flex justify-between items-start gap-4">
-                <div>
-                    <div class="flex items-center gap-2 text-xs mb-1">
-                        <span class="font-bold text-slate-800" th:text="${comment.member.nickname}">댓글 작성자</span>
-                        <span class="text-slate-400"
-                              th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}">시간</span>
+        <div th:if="${#lists.isEmpty(post.comments)}" class="py-6 text-center text-xs text-slate-400">
+            아직 등록된 댓글이 없습니다. 첫 댓글을 남겨보세요!
+        </div>
+
+        <div th:if="${!#lists.isEmpty(post.comments)}" class="divide-y divide-slate-100">
+            <div th:each="comment : ${post.comments}" class="py-4 first:pt-1 last:pb-1 flex items-start justify-between gap-4">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
+                    <span class="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 text-slate-600 inline-flex items-center justify-center font-bold text-xs shrink-0 mt-0.5"
+                          th:text="${#strings.isEmpty(comment.member.nickname)} ? 'U' : ${#strings.substring(comment.member.nickname, 0, 1)}">U</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 text-xs mb-1">
+                            <span class="font-bold text-slate-800" th:text="${comment.member.nickname}">댓글 작성자</span>
+                            <span class="text-slate-300">·</span>
+                            <time class="text-slate-400 tabular-nums"
+                                  th:text="${#temporals.format(comment.createdAt, 'yyyy.MM.dd HH:mm')}">시간</time>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words"
+                           th:text="${comment.content}">댓글 내용</p>
                     </div>
-                    <p class="text-sm text-slate-700 whitespace-pre-line" th:text="${comment.content}">댓글 내용</p>
                 </div>
 
-                <div sec:authorize="isAuthenticated()">
+                <div sec:authorize="isAuthenticated()" class="shrink-0">
                     <form th:if="${#authentication.name == comment.member.username or #authentication.principal.admin}"
                           th:action="@{/posts/{postId}/comments/{commentId}/delete(postId=${post.id}, commentId=${comment.id})}"
                           method="post"
                           onsubmit="return confirm('이 댓글을 삭제하시겠습니까?');">
                         <button type="submit"
                                 th:text="${#authentication.name == comment.member.username} ? '삭제' : '관리자 삭제'"
-                                class="text-xs text-slate-400 hover:text-rose-600 whitespace-nowrap">삭제</button>
+                                class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded hover:bg-rose-50 whitespace-nowrap transition">삭제</button>
                     </form>
                 </div>
             </div>
@@ -264,181 +309,37 @@
 </main>
 
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const contentEl = document.getElementById('post-content');
-        if (!contentEl) return;
-
-        const rawText = contentEl.textContent || '';
-        window.__rawPostContent = rawText;
-        if (!rawText) return;
-
-        try {
-            const fragment = document.createDocumentFragment();
-            const fenceRegex = /```([^\r\n`]*)\r?\n([\s\S]*?)```/g;
-            const langAliases = {
-                'c++': 'cpp', 'c#': 'csharp', 'sh': 'bash', 'shell': 'bash',
-                'yml': 'yaml', 'js': 'javascript', 'ts': 'typescript',
-                'py': 'python', 'kt': 'kotlin'
-            };
-            let lastIndex = 0;
-            let match;
-            let hasFormatting = false;
-
-            while ((match = fenceRegex.exec(rawText)) !== null) {
-                hasFormatting = true;
-                if (match.index > lastIndex) {
-                    appendTextSegment(fragment, rawText.slice(lastIndex, match.index));
-                }
-                const rawLang = (match[1] || '').trim().toLowerCase();
-                const lang = (langAliases[rawLang] || rawLang).replace(/[^a-z0-9_-]/g, '') || 'plaintext';
-                const codeText = match[2].replace(/\r?\n$/, '');
-                appendCodeBlock(fragment, lang, codeText);
-                lastIndex = fenceRegex.lastIndex;
-            }
-
-            if (lastIndex < rawText.length) {
-                const remaining = rawText.slice(lastIndex);
-                if (!hasFormatting && !/`[^`\r\n]+`/.test(remaining)) {
-                    return;
-                }
-                appendTextSegment(fragment, remaining);
-            }
-
-            contentEl.classList.remove('whitespace-pre-wrap');
-            contentEl.classList.add('space-y-4');
-            contentEl.replaceChildren(fragment);
-        } catch (err) {
-            console.error('본문 하이라이팅 렌더링 실패 (기본 본문 유지):', err);
-        }
-    });
-
-    function appendTextSegment(container, text) {
-        const trimmed = text.replace(/^(?:\r?\n)+|(?:\r?\n)+$/g, '');
-        if (!trimmed) return;
-
-        const p = document.createElement('div');
-        p.className = 'whitespace-pre-line break-words text-[15px] leading-7 text-slate-800';
-
-        const inlineRegex = /`([^`\r\n]+)`/g;
-        let lastIdx = 0;
-        let m;
-        while ((m = inlineRegex.exec(trimmed)) !== null) {
-            if (m.index > lastIdx) {
-                p.appendChild(document.createTextNode(trimmed.slice(lastIdx, m.index)));
-            }
-            const inlineCode = document.createElement('code');
-            inlineCode.className = 'px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 border border-slate-200 text-rose-600 font-mono text-[13px]';
-            inlineCode.textContent = m[1];
-            p.appendChild(inlineCode);
-            lastIdx = inlineRegex.lastIndex;
-        }
-        if (lastIdx < trimmed.length) {
-            p.appendChild(document.createTextNode(trimmed.slice(lastIdx)));
-        }
-
-        container.appendChild(p);
-    }
-
-    function appendCodeBlock(container, lang, codeText) {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'mt-3 mb-9 rounded-xl overflow-hidden border border-slate-700 bg-[#282c34] shadow-sm';
-        wrapper.style.marginTop = '12px';
-        wrapper.style.marginBottom = '40px';
-
-        const header = document.createElement('div');
-        header.className = 'flex items-center justify-between px-4 py-2 bg-[#21252b] border-b border-slate-700/80 text-xs';
-
-        const langBadge = document.createElement('span');
-        langBadge.className = 'font-mono font-semibold uppercase tracking-wider text-emerald-400';
-        langBadge.textContent = lang;
-
-        const copyBtn = document.createElement('button');
-        copyBtn.type = 'button';
-        copyBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-700/70 hover:bg-slate-600 text-slate-200 font-medium transition cursor-pointer';
-        const setCopyLabel = (icon, label, active) => {
-            const iconSpan = document.createElement('span');
-            iconSpan.textContent = icon;
-            const textSpan = document.createElement('span');
-            textSpan.textContent = label;
-            if (active) {
-                iconSpan.className = 'text-emerald-400';
-                textSpan.className = 'text-emerald-300';
-            }
-            copyBtn.replaceChildren(iconSpan, textSpan);
-        };
-        setCopyLabel('📋', '복사', false);
-
-        copyBtn.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(codeText);
-            } catch (err) {
-                const tempArea = document.createElement('textarea');
-                tempArea.value = codeText;
-                document.body.appendChild(tempArea);
-                tempArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(tempArea);
-            }
-            setCopyLabel('✓', '복사됨!', true);
-            setTimeout(() => {
-                setCopyLabel('📋', '복사', false);
-            }, 1800);
-        });
-
-        header.appendChild(langBadge);
-        header.appendChild(copyBtn);
-
-        const pre = document.createElement('pre');
-        pre.className = 'm-0 overflow-x-auto text-[13.5px] leading-6';
-
-        const codeEl = document.createElement('code');
-        codeEl.className = `language-${lang} !p-4 !bg-transparent font-mono`;
-        codeEl.textContent = codeText;
-
-        pre.appendChild(codeEl);
-        wrapper.appendChild(header);
-        wrapper.appendChild(pre);
-        container.appendChild(wrapper);
-
-        if (window.hljs) {
-            try {
-                hljs.highlightElement(codeEl);
-            } catch (err) {
-                console.warn(`Highlight.js 강조 실패 (${lang}):`, err);
-            }
-        }
-    }
-</script>
-<script>
     (function () {
-        const btn = document.getElementById('mobileMenuBtn');
-        const menu = document.getElementById('mobileMenu');
-        if (!btn || !menu) return;
-        btn.addEventListener('click', function () {
-            const isHidden = menu.classList.toggle('hidden');
-            btn.setAttribute('aria-expanded', String(!isHidden));
-        });
-    })();
-</script>
-<script>
-    (function () {
-        function updateThemeButtons() {
-            const isDark = document.documentElement.classList.contains('dark');
-            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-                btn.textContent = isDark ? '☀️' : '🌙';
-                btn.setAttribute('title', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
-                btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
-            });
-            document.querySelectorAll('[data-theme-toggle-text]').forEach(function (el) {
-                el.textContent = isDark ? '☀️ 라이트 모드' : '🌙 다크 모드';
-            });
+        let rendered = false;
+
+        function renderPostContent() {
+            if (rendered) return;
+            const contentEl = document.getElementById('post-content');
+            if (!contentEl) return;
+
+            if (window.__rawPostContent === undefined) {
+                window.__rawPostContent = contentEl.textContent || '';
+            }
+            const rawText = window.__rawPostContent;
+            if (!rawText) {
+                rendered = true;
+                return;
+            }
+
+            if (!window.TechNoteCodeBlockPro) return;
+            rendered = true;
+
+            try {
+                window.TechNoteCodeBlockPro.render(contentEl, rawText, {
+                    preservePlainFallback: true
+                });
+            } catch (err) {
+                console.error('본문 Code Block Pro 렌더링 실패 (기본 본문 유지):', err);
+            }
         }
-        window.toggleTechNoteTheme = function () {
-            const isDark = document.documentElement.classList.toggle('dark');
-            try { localStorage.setItem('tech-note-theme', isDark ? 'dark' : 'light'); } catch (e) {}
-            updateThemeButtons();
-        };
-        updateThemeButtons();
+
+        document.addEventListener('DOMContentLoaded', renderPostContent);
+        window.addEventListener('technote:cbp-ready', renderPostContent);
     })();
 </script>
 <script>

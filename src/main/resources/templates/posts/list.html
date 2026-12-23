@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${selectedBoard != null} ? ${selectedBoard.name} + ' - TECH-NOTE 커뮤니티' : 'TECH-NOTE 커뮤니티'">TECH-NOTE 커뮤니티</title>
+    <title th:text="${selectedBoard != null} ? ${selectedBoard.name} + ' - TECH-NOTE' : 'TECH-NOTE'">TECH-NOTE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { darkMode: 'class' };
@@ -17,140 +17,116 @@
             } catch (e) {}
         })();
     </script>
-    <style>
-        html.dark body { background-color: #0f172a !important; color: #e2e8f0 !important; }
-        html.dark header { background-color: #1e293b !important; border-color: #334155 !important; }
-        html.dark #mobileMenu { background-color: #1e293b !important; border-color: #334155 !important; }
-        html.dark .bg-white { background-color: #1e293b !important; }
-        html.dark .bg-slate-50 { background-color: #0f172a !important; }
-        html.dark .bg-slate-100 { background-color: #334155 !important; }
-        html.dark .border-slate-100,
-        html.dark .border-slate-200,
-        html.dark .border-slate-300 { border-color: #334155 !important; }
-        html.dark .text-slate-900,
-        html.dark .text-slate-800 { color: #f1f5f9 !important; }
-        html.dark .text-slate-700,
-        html.dark .text-slate-600 { color: #cbd5e1 !important; }
-        html.dark .text-slate-500,
-        html.dark .text-slate-400 { color: #94a3b8 !important; }
-        html.dark input,
-        html.dark select,
-        html.dark textarea {
-            background-color: #0f172a !important;
-            color: #f1f5f9 !important;
-            border-color: #475569 !important;
-        }
-        html.dark input::placeholder,
-        html.dark textarea::placeholder { color: #64748b !important; }
-        html.dark table thead { background-color: #0f172a !important; }
-        html.dark table tbody tr:hover { background-color: #273449 !important; }
-        html.dark .hover\:bg-slate-50:hover,
-        html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
 </head>
-<body class="bg-slate-50 text-slate-800">
-<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-4 sm:gap-6 min-w-0">
-            <a th:href="@{/posts}" class="flex items-center font-bold text-base sm:text-xl text-emerald-600 whitespace-nowrap shrink-0">
-                <span>🍃 TECH-NOTE</span>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+<header class="tn-header border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-5 min-w-0">
+            <a th:href="@{/posts}" class="flex items-center gap-1.5 font-extrabold text-base sm:text-lg tracking-tight text-emerald-600 whitespace-nowrap shrink-0">
+                <span>🍃</span><span>TECH-NOTE</span>
             </a>
             <nav class="hidden md:flex items-center gap-1 shrink-0">
                 <a th:href="@{/posts}"
-                   th:classappend="${selectedBoard == null} ? 'font-bold text-emerald-700 bg-emerald-50' : 'font-medium text-slate-600 hover:text-emerald-600 hover:bg-slate-100'"
+                   th:classappend="${selectedBoard == null} ? 'font-semibold text-emerald-700 bg-emerald-50' : 'font-medium text-slate-600 hover:text-emerald-600 hover:bg-slate-100'"
                    class="text-sm px-3 py-1.5 rounded-lg whitespace-nowrap transition">전체 글</a>
                 <a th:href="@{/boards}"
                    class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">게시판</a>
+                <a th:href="@{/tools}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">🛠️ 도구</a>
                 <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}"
                    class="text-sm font-medium text-amber-700 hover:bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap transition">⚙️ 게시판 관리</a>
                 <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}"
                    class="text-sm font-medium text-amber-700 hover:bg-amber-50 px-3 py-1.5 rounded-lg whitespace-nowrap transition">👥 회원 관리</a>
-                            <a th:href="@{/tools}"
-                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">🛠️ 도구</a>
             </nav>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <div sec:authorize="isAnonymous()" class="hidden sm:flex items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-2 shrink-0">
+            <div sec:authorize="isAnonymous()" class="hidden sm:flex items-center gap-2">
                 <a th:href="@{/login}"
-                   class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap shrink-0">로그인</a>
+                   class="text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">로그인</a>
                 <a th:href="@{/signup}"
-                   class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg whitespace-nowrap shrink-0 transition">
+                   class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3.5 py-1.5 rounded-lg shadow-sm whitespace-nowrap transition">
                     회원가입
                 </a>
             </div>
 
-            <div sec:authorize="isAuthenticated()" class="flex items-center gap-1.5 sm:gap-2.5">
+            <div sec:authorize="isAuthenticated()" class="flex items-center gap-2">
                 <a th:href="@{/mypage}"
-                   class="hidden sm:inline-flex items-center gap-1 text-sm text-slate-700 hover:text-emerald-600 font-medium px-2.5 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap shrink-0 transition">
-                    👤 <span class="hidden sm:inline"><strong sec:authentication="principal.nickname">닉네임</strong></span><span class="sm:hidden">내 정보</span>
+                   class="hidden sm:inline-flex items-center gap-1.5 text-sm text-slate-700 hover:text-emerald-600 font-medium px-2.5 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">
+                    <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center justify-center text-xs font-bold"
+                          th:text="${#strings.isEmpty(#authentication.principal.nickname)} ? 'U' : ${#strings.substring(#authentication.principal.nickname, 0, 1)}">U</span>
+                    <strong sec:authentication="principal.nickname">닉네임</strong>
                 </a>
                 <a th:href="${selectedBoard != null} ? @{/posts/new(board=${selectedBoard.slug})} : @{/posts/new}"
-                   class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg whitespace-nowrap shrink-0 transition">
+                   class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg shadow-sm whitespace-nowrap transition">
                     <span class="hidden sm:inline">+ 새 글 작성</span><span class="sm:hidden">글쓰기</span>
                 </a>
                 <form th:action="@{/logout}" method="post" class="hidden sm:block shrink-0">
                     <button type="submit"
-                            class="text-xs text-slate-500 hover:text-rose-600 border border-slate-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap">
+                            class="text-xs font-medium text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-200 px-2.5 py-1.5 rounded-lg whitespace-nowrap transition">
                         로그아웃
                     </button>
                 </form>
             </div>
-                        <button type="button" data-theme-toggle onclick="toggleTechNoteTheme()"
+
+            <button type="button" data-theme-toggle onclick="toggleTechNoteTheme()"
                     aria-label="다크 모드로 전환" title="다크 모드로 전환"
-                    class="inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 text-sm leading-none shrink-0 transition">
+                    class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 text-sm shrink-0 transition">
                 🌙
             </button>
             <button type="button" id="mobileMenuBtn" aria-label="메뉴 열기" aria-expanded="false"
-                    class="md:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
+                    class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
             </button>
         </div>
     </div>
-    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-3 py-2.5 space-y-1 shadow-sm">
+
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
         <nav class="flex flex-col space-y-1">
-            <a th:href="@{/posts}" class="block px-3 py-2 rounded-lg text-sm text-emerald-700 bg-emerald-50 font-bold">전체 글</a>
+            <a th:href="@{/posts}" class="block px-3 py-2 rounded-lg text-sm text-emerald-700 bg-emerald-50 font-semibold">전체 글</a>
             <a th:href="@{/boards}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">게시판</a>
+            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🛠️ 개발 도구</a>
+            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">⚙️ 게시판 관리</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">👥 회원 관리</a>
-            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
-            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🛠️ 개발 도구</a>
             <div sec:authorize="isAuthenticated()" class="border-t border-slate-100 pt-2 mt-2 space-y-1">
-                <a th:href="@{/mypage}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">👤 내 정보 (마이페이지)</a>
+                <a th:href="@{/mypage}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">👤 마이페이지</a>
                 <form th:action="@{/logout}" method="post">
                     <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50">로그아웃</button>
                 </form>
             </div>
-            <div sec:authorize="isAnonymous()" class="border-t border-slate-100 pt-2 mt-2 flex flex-col gap-1.5 sm:hidden">
+            <div sec:authorize="isAnonymous()" class="border-t border-slate-100 pt-2 mt-2 grid grid-cols-2 gap-2 sm:hidden">
                 <a th:href="@{/login}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 text-center border border-slate-200">로그인</a>
-                <a th:href="@{/signup}" class="block px-3 py-2 rounded-lg text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 text-center">회원가입</a>
+                <a th:href="@{/signup}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 text-center">회원가입</a>
             </div>
         </nav>
     </div>
 </header>
 
-<main class="max-w-5xl mx-auto px-4 py-8">
+<main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-5">
     <div th:if="${errorMessage}"
-         class="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-sm"
+         class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-sm font-medium"
          th:text="${errorMessage}"></div>
 
-    <!-- 선택된 게시판 소개 배너 -->
+    <!-- 선택된 게시판 헤더 배너 -->
     <section th:if="${selectedBoard != null}"
-             class="bg-white rounded-xl border border-emerald-200 p-5 mb-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl shrink-0"
+             class="bg-white rounded-2xl border border-emerald-200 px-5 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-xl shrink-0"
                  th:text="${selectedBoard.icon}">💬</div>
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="text-xl font-bold text-slate-900" th:text="${selectedBoard.name}">게시판명</h1>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900" th:text="${selectedBoard.name}">게시판명</h1>
                     <span th:if="${selectedBoard.adminOnly}"
                           class="text-[11px] bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
                         관리자 전용
                     </span>
                 </div>
-                <p class="text-sm text-slate-500 mt-0.5"
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate"
                    th:text="${#strings.isEmpty(selectedBoard.description)} ? '등록된 게시글을 확인하고 의견을 나눠보세요.' : ${selectedBoard.description}">
                     게시판 설명
                 </p>
@@ -160,217 +136,220 @@
         <div class="flex items-center gap-2 shrink-0">
             <a th:if="${!selectedBoard.adminOnly}" sec:authorize="isAuthenticated()"
                th:href="@{/posts/new(board=${selectedBoard.slug})}"
-               class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition">
+               class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">
                 + 이 게시판에 글쓰기
             </a>
             <a th:if="${selectedBoard.adminOnly}" sec:authorize="hasRole('ADMIN')"
                th:href="@{/posts/new(board=${selectedBoard.slug})}"
-               class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition">
+               class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">
                 + 공지 작성
             </a>
         </div>
     </section>
 
-    <!-- 동적 게시판 탭 & 검색/정렬 바 -->
-    <div class="flex flex-col gap-3 mb-4">
-        <div class="flex flex-wrap gap-2">
-            <a th:href="@{/posts(tag=${selectedTag}, keyword=${keyword}, sort=${sort}, page=0)}"
-               th:classappend="${selectedBoard == null} ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'"
-               class="px-3.5 py-1.5 rounded-full border text-sm font-medium transition">전체</a>
+    <!-- 통합 필터 · 검색 · 인기 태그 툴바 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- 게시판 탭 + 검색/정렬 -->
+        <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto tn-no-scrollbar pb-0.5 lg:pb-0">
+                <a th:href="@{/posts(tag=${selectedTag}, keyword=${keyword}, sort=${sort}, page=0)}"
+                   th:classappend="${selectedBoard == null} ? 'bg-emerald-600 text-white border-emerald-600 font-semibold shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 font-medium'"
+                   class="px-3 py-1.5 rounded-lg border text-xs sm:text-sm whitespace-nowrap transition shrink-0">전체</a>
 
-            <a th:each="b : ${boards}"
-               th:href="@{/boards/{slug}(slug=${b.slug}, tag=${selectedTag}, keyword=${keyword}, sort=${sort}, page=0)}"
-               th:classappend="${selectedBoard != null and selectedBoard.id == b.id} ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'"
-               class="px-3.5 py-1.5 rounded-full border text-sm font-medium transition inline-flex items-center gap-1">
-                <span th:text="${b.icon}">💬</span>
-                <span th:text="${b.name}">게시판</span>
-            </a>
+                <a th:each="b : ${boards}"
+                   th:href="@{/boards/{slug}(slug=${b.slug}, tag=${selectedTag}, keyword=${keyword}, sort=${sort}, page=0)}"
+                   th:classappend="${selectedBoard != null and selectedBoard.id == b.id} ? 'bg-emerald-600 text-white border-emerald-600 font-semibold shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 font-medium'"
+                   class="px-3 py-1.5 rounded-lg border text-xs sm:text-sm whitespace-nowrap transition inline-flex items-center gap-1 shrink-0">
+                    <span th:text="${b.icon}">💬</span>
+                    <span th:text="${b.name}">게시판</span>
+                </a>
 
-            <a th:href="@{/boards}"
-               class="px-3 py-1.5 rounded-full border border-dashed border-slate-300 text-xs text-slate-500 hover:border-emerald-400 hover:text-emerald-700 inline-flex items-center">
-                전체 게시판 보기 →
-            </a>
-        </div>
+                <a th:href="@{/boards}"
+                   class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-emerald-600 whitespace-nowrap shrink-0 transition">
+                    더보기 →
+                </a>
+            </div>
 
-        <form th:action="@{/posts}" method="get" class="flex flex-col sm:flex-row sm:justify-end gap-2">
-            <input type="hidden" name="board" th:value="${selectedBoardSlug}">
-            <input type="hidden" name="tag" th:value="${selectedTag}">
-            <input type="hidden" name="page" value="0">
-            <div class="flex justify-end">
-                <select name="sort" onchange="this.form.submit()"
-                        class="shrink-0 whitespace-nowrap bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm">
+            <form th:action="@{/posts}" method="get" class="flex items-center gap-2 shrink-0 w-full lg:w-auto">
+                <input type="hidden" name="board" th:value="${selectedBoardSlug}">
+                <input type="hidden" name="tag" th:value="${selectedTag}">
+                <input type="hidden" name="page" value="0">
+
+                <select name="sort" onchange="this.form.submit()" aria-label="정렬 기준"
+                        class="shrink-0 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-emerald-500">
                     <option value="latest" th:selected="${sort == 'latest'}">최신순</option>
                     <option value="likes" th:selected="${sort == 'likes'}">인기순</option>
                     <option value="views" th:selected="${sort == 'views'}">조회순</option>
                 </select>
-            </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-                <input type="text" name="keyword" th:value="${keyword}" placeholder="제목, 내용, 작성자, 태그 검색..."
-                       class="flex-1 min-w-0 sm:flex-none sm:w-64 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-500">
-                <button type="submit" class="shrink-0 whitespace-nowrap bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm hover:bg-slate-700">
-                    검색
-                </button>
-            </div>
-        </form>
-    </div>
 
-    <!-- 인기 해시태그 필터 바 -->
-    <div th:if="${!#lists.isEmpty(popularTags)}"
-         class="bg-white rounded-xl border border-slate-200 px-4 py-3 mb-5 flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold text-slate-500 mr-1">🏷️ 인기 태그:</span>
-
-        <a th:href="@{/posts(board=${selectedBoardSlug}, keyword=${keyword}, sort=${sort}, page=0)}"
-           th:classappend="${#strings.isEmpty(selectedTag)} ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
-           class="text-xs px-2.5 py-1 rounded-full border font-medium transition">
-            전체
-        </a>
-
-        <a th:each="t : ${popularTags}"
-           th:href="@{/posts(board=${selectedBoardSlug}, tag=${t.name}, keyword=${keyword}, sort=${sort}, page=0)}"
-           th:text="'#' + ${t.name}"
-           th:classappend="${#strings.equalsIgnoreCase(selectedTag, t.name)} ? 'bg-emerald-600 text-white border-emerald-600 font-semibold' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-400 hover:text-emerald-700'"
-           class="text-xs px-2.5 py-1 rounded-full border transition">
-            #SpringBoot
-        </a>
-    </div>
-
-    <!-- 활성화된 태그 필터 안내 배너 -->
-    <div th:if="${!#strings.isEmpty(selectedTag)}"
-         class="mb-4 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-sm">
-        <div class="text-emerald-800">
-            선택된 해시태그 필터:
-            <span class="font-bold text-emerald-700" th:text="'#' + ${selectedTag}">#SpringBoot</span>
+                <div class="relative flex-1 lg:w-60">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="제목, 내용, 태그 검색..."
+                           class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-14 py-1.5 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 focus:bg-white transition">
+                    <button type="submit"
+                            class="absolute right-1 top-1/2 -translate-y-1/2 bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded-md text-xs font-medium transition">
+                        검색
+                    </button>
+                </div>
+            </form>
         </div>
-        <a th:href="@{/posts(board=${selectedBoardSlug}, keyword=${keyword}, sort=${sort}, page=0)}"
-           class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
-            ✕ 태그 필터 해제
-        </a>
-    </div>
 
-    <!-- 총 게시글 개수 안내 -->
-    <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
-        <span>총 <strong class="text-slate-800" th:text="${postPage.totalElements}">0</strong>개의 게시글</span>
-        <span th:if="${postPage.totalPages > 0}">
-            <strong th:text="${postPage.number + 1}">1</strong> / <span th:text="${postPage.totalPages}">1</span> 페이지
+        <!-- 인기 태그 스트립 -->
+        <div th:if="${!#lists.isEmpty(popularTags)}"
+             class="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto tn-no-scrollbar">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mr-1 shrink-0">🏷️ 태그</span>
+
+            <a th:href="@{/posts(board=${selectedBoardSlug}, keyword=${keyword}, sort=${sort}, page=0)}"
+               th:classappend="${#strings.isEmpty(selectedTag)} ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'"
+               class="text-xs px-2.5 py-0.5 rounded-full border font-medium whitespace-nowrap shrink-0 transition">
+                전체
+            </a>
+
+            <a th:each="t : ${popularTags}"
+               th:href="@{/posts(board=${selectedBoardSlug}, tag=${t.name}, keyword=${keyword}, sort=${sort}, page=0)}"
+               th:text="'#' + ${t.name}"
+               th:classappend="${#strings.equalsIgnoreCase(selectedTag, t.name)} ? 'bg-emerald-600 text-white border-emerald-600 font-semibold' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400 hover:text-emerald-700'"
+               class="text-xs px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0 transition">
+                #SpringBoot
+            </a>
+        </div>
+    </section>
+
+    <!-- 결과 요약 + 활성 필터 칩 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
+        <div class="flex flex-wrap items-center gap-2">
+            <span>총 <strong class="text-slate-800 font-semibold" th:text="${postPage.totalElements}">0</strong>개의 글</span>
+
+            <a th:if="${!#strings.isEmpty(selectedTag)}"
+               th:href="@{/posts(board=${selectedBoardSlug}, keyword=${keyword}, sort=${sort}, page=0)}"
+               class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100 transition">
+                <span th:text="'#' + ${selectedTag}">#SpringBoot</span>
+                <span aria-hidden="true">✕</span>
+            </a>
+
+            <a th:if="${!#strings.isEmpty(keyword)}"
+               th:href="@{/posts(board=${selectedBoardSlug}, tag=${selectedTag}, sort=${sort}, page=0)}"
+               class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-medium hover:bg-slate-200 transition">
+                <span th:text="'검색: ' + ${keyword}">검색어</span>
+                <span aria-hidden="true">✕</span>
+            </a>
+        </div>
+
+        <span th:if="${postPage.totalPages > 0}" class="tabular-nums">
+            <strong class="text-slate-700" th:text="${postPage.number + 1}">1</strong> / <span th:text="${postPage.totalPages}">1</span> 페이지
         </span>
     </div>
 
-    <!-- 게시글 목록 -->
-    <div th:if="${postPage.isEmpty()}" class="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-400">
-        조건에 맞는 게시글이 없습니다. 첫 번째 글을 작성해보세요!
+    <!-- 빈 목록 상태 -->
+    <div th:if="${postPage.isEmpty()}"
+         class="bg-white rounded-2xl border border-slate-200 p-14 text-center space-y-3 shadow-sm">
+        <div class="text-3xl">📝</div>
+        <p class="text-sm font-medium text-slate-600">조건에 맞는 게시글이 없습니다.</p>
+        <p class="text-xs text-slate-400">검색어나 필터를 변경하거나 첫 번째 글을 작성해보세요.</p>
+        <div sec:authorize="isAuthenticated()" class="pt-2">
+            <a th:href="${selectedBoard != null} ? @{/posts/new(board=${selectedBoard.slug})} : @{/posts/new}"
+               class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                + 새 글 작성하기
+            </a>
+        </div>
     </div>
 
-    <div class="space-y-3">
+    <!-- 게시글 카드 리스트 -->
+    <div th:if="${!postPage.isEmpty()}" class="space-y-3">
         <article th:each="post : ${postPage.content}"
-                 class="bg-white rounded-xl border border-slate-200 p-5 hover:border-emerald-400 transition shadow-sm flex justify-between items-start gap-4">
-            <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-2">
+                 class="tn-card-hover bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between gap-5">
+            <div class="min-w-0 flex-1 space-y-2.5">
+                <!-- 상단 메타 -->
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
                     <a th:href="@{/boards/{slug}(slug=${post.board.slug})}"
-                       class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold px-2.5 py-0.5 rounded-md transition inline-flex items-center gap-1">
+                       class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/70 font-semibold px-2 py-0.5 rounded-md transition inline-flex items-center gap-1">
                         <span th:text="${post.board.icon}">💬</span>
                         <span th:text="${post.board.name}">게시판</span>
                     </a>
-                    <span class="font-medium text-slate-700" th:text="${post.member.nickname}">작성자</span>
-                    <span>·</span>
-                    <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</span>
+                    <span class="font-semibold text-slate-700" th:text="${post.member.nickname}">작성자</span>
+                    <span class="text-slate-300">·</span>
+                    <time class="tabular-nums" th:text="${#temporals.format(post.createdAt, 'yyyy.MM.dd HH:mm')}">2026.01.01 12:00</time>
+
                     <span th:if="${#strings.contains(post.content, '```')}"
-                          class="bg-slate-800 text-emerald-300 font-mono px-2 py-0.5 rounded text-[11px]">&lt;/&gt; 코드</span>
+                          class="bg-slate-800 text-emerald-300 font-mono px-1.5 py-0.5 rounded text-[10.5px] font-semibold tracking-tight">
+                        &lt;/&gt; CODE
+                    </span>
                     <span th:if="${post.imageUrl != null}"
-                          class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[11px]">🖼️ 이미지</span>
+                          class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10.5px] font-medium">
+                        🖼️ IMG
+                    </span>
                 </div>
 
-                <a th:href="@{/posts/{id}(id=${post.id})}" class="block group">
-                    <h2 class="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition mb-1.5"
+                <!-- 제목 & 요약 -->
+                <a th:href="@{/posts/{id}(id=${post.id})}" class="block group space-y-1">
+                    <h2 class="text-base sm:text-[17px] font-bold tracking-tight text-slate-900 group-hover:text-emerald-600 transition leading-snug"
                         th:text="${post.title}">제목</h2>
-                    <p class="text-sm text-slate-600 line-clamp-2 mb-3" th:text="${post.content}">본문 요약</p>
+                    <p class="text-[13.5px] text-slate-600 line-clamp-2 leading-relaxed"
+                       th:text="${post.content}">본문 요약</p>
                 </a>
 
-                <div th:if="${!#lists.isEmpty(post.postTags)}" class="flex flex-wrap gap-1.5 mb-3">
-                    <a th:each="pt : ${post.postTags}"
-                       th:href="@{/posts(board=${selectedBoardSlug}, tag=${pt.tag.name})}"
-                       th:text="'#' + ${pt.tag.name}"
-                       th:classappend="${#strings.equalsIgnoreCase(selectedTag, pt.tag.name)} ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'"
-                       class="text-xs font-medium px-2.5 py-0.5 rounded-full transition">
-                        #SpringBoot
-                    </a>
-                </div>
+                <!-- 하단: 태그 & 통계 -->
+                <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <a th:each="pt : ${post.postTags}"
+                           th:href="@{/posts(board=${selectedBoardSlug}, tag=${pt.tag.name})}"
+                           th:text="'#' + ${pt.tag.name}"
+                           th:classappend="${#strings.equalsIgnoreCase(selectedTag, pt.tag.name)} ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'"
+                           class="text-[11.5px] font-medium px-2 py-0.5 rounded-md transition">
+                            #SpringBoot
+                        </a>
+                    </div>
 
-                <div class="flex items-center gap-4 text-xs text-slate-500">
-                    <span>👍 추천 <strong th:text="${post.likeCount}">0</strong></span>
-                    <span>💬 댓글 <strong th:text="${#lists.size(post.comments)}">0</strong></span>
-                    <span>👁️ 조회 <strong th:text="${post.viewCount}">0</strong></span>
+                    <div class="flex items-center gap-3.5 text-xs text-slate-500 tabular-nums ml-auto">
+                        <span class="inline-flex items-center gap-1" title="추천">
+                            <span>👍</span><strong class="font-semibold text-slate-700" th:text="${post.likeCount}">0</strong>
+                        </span>
+                        <span class="inline-flex items-center gap-1" title="댓글">
+                            <span>💬</span><strong class="font-semibold text-slate-700" th:text="${#lists.size(post.comments)}">0</strong>
+                        </span>
+                        <span class="inline-flex items-center gap-1" title="조회">
+                            <span>👁️</span><span th:text="${post.viewCount}">0</span>
+                        </span>
+                    </div>
                 </div>
             </div>
 
-            <a th:if="${post.imageUrl != null}" th:href="@{/posts/{id}(id=${post.id})}" class="shrink-0">
+            <a th:if="${post.imageUrl != null}" th:href="@{/posts/{id}(id=${post.id})}" class="shrink-0 self-center">
                 <img th:src="${post.imageUrl}" alt="썸네일"
-                     class="w-20 h-20 rounded-lg object-cover border border-slate-200">
+                     class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-slate-200 bg-slate-50">
             </a>
         </article>
     </div>
 
-    <!-- Spring Data JPA Pageable 페이지네이션 -->
-    <nav th:if="${postPage.totalPages > 1}" class="mt-8 flex justify-center items-center gap-1.5">
+    <!-- 페이지네이션 -->
+    <nav th:if="${postPage.totalPages > 1}" class="pt-4 flex justify-center items-center gap-1.5" aria-label="페이지 탐색">
         <a th:if="${postPage.hasPrevious()}"
            th:href="@{/posts(board=${selectedBoardSlug}, tag=${selectedTag}, keyword=${keyword}, sort=${sort}, page=${postPage.number - 1})}"
-           class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-600 hover:bg-slate-100">
+           class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
             ← 이전
         </a>
         <span th:unless="${postPage.hasPrevious()}"
-              class="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-100 text-sm text-slate-400 cursor-not-allowed">
+              class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-xs sm:text-sm text-slate-400 cursor-not-allowed">
             ← 이전
         </span>
 
         <a th:each="pageNum : ${#numbers.sequence(startPage, endPage)}"
            th:href="@{/posts(board=${selectedBoardSlug}, tag=${selectedTag}, keyword=${keyword}, sort=${sort}, page=${pageNum})}"
            th:text="${pageNum + 1}"
-           th:classappend="${pageNum == postPage.number} ? 'bg-emerald-600 text-white border-emerald-600 font-bold' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'"
-           class="w-9 h-9 flex items-center justify-center rounded-lg border text-sm transition">
+           th:classappend="${pageNum == postPage.number} ? 'bg-emerald-600 text-white border-emerald-600 font-bold shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 font-medium'"
+           class="w-9 h-9 flex items-center justify-center rounded-lg border text-xs sm:text-sm tabular-nums transition">
             1
         </a>
 
         <a th:if="${postPage.hasNext()}"
            th:href="@{/posts(board=${selectedBoardSlug}, tag=${selectedTag}, keyword=${keyword}, sort=${sort}, page=${postPage.number + 1})}"
-           class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-600 hover:bg-slate-100">
+           class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
             다음 →
         </a>
         <span th:unless="${postPage.hasNext()}"
-              class="px-3 py-1.5 rounded-lg border border-slate-100 bg-slate-100 text-sm text-slate-400 cursor-not-allowed">
+              class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-xs sm:text-sm text-slate-400 cursor-not-allowed">
             다음 →
         </span>
     </nav>
 </main>
-<script>
-    (function () {
-        const btn = document.getElementById('mobileMenuBtn');
-        const menu = document.getElementById('mobileMenu');
-        if (!btn || !menu) return;
-        btn.addEventListener('click', function () {
-            const isHidden = menu.classList.toggle('hidden');
-            btn.setAttribute('aria-expanded', String(!isHidden));
-        });
-    })();
-</script>
-<script>
-    (function () {
-        function updateThemeButtons() {
-            const isDark = document.documentElement.classList.contains('dark');
-            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-                btn.textContent = isDark ? '☀️' : '🌙';
-                btn.setAttribute('title', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
-                btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
-            });
-            document.querySelectorAll('[data-theme-toggle-text]').forEach(function (el) {
-                el.textContent = isDark ? '☀️ 라이트 모드' : '🌙 다크 모드';
-            });
-        }
-        window.toggleTechNoteTheme = function () {
-            const isDark = document.documentElement.classList.toggle('dark');
-            try { localStorage.setItem('tech-note-theme', isDark ? 'dark' : 'light'); } catch (e) {}
-            updateThemeButtons();
-        };
-        updateThemeButtons();
-    })();
-</script>
 </body>
 </html>

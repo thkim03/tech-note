@@ -48,6 +48,8 @@ public class WebConfig implements WebMvcConfigurer {
                         "/logout",
                         "/error",
                         "/uploads/**",
+                        "/css/**",
+                        "/js/**",
                         "/favicon.ico",
                         "/.well-known/**"
                 );
@@ -60,6 +62,8 @@ public class WebConfig implements WebMvcConfigurer {
                         "/logout",
                         "/error",
                         "/uploads/**",
+                        "/css/**",
+                        "/js/**",
                         "/favicon.ico",
                         "/.well-known/**",
                         "/myip",

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${pageTitle}">게시글 작성</title>
+    <title th:text="${pageTitle} + ' - TECH-NOTE'">게시글 작성</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { darkMode: 'class' };
@@ -17,83 +17,105 @@
             } catch (e) {}
         })();
     </script>
-    <style>
-        html.dark body { background-color: #0f172a !important; color: #e2e8f0 !important; }
-        html.dark header { background-color: #1e293b !important; border-color: #334155 !important; }
-        html.dark #mobileMenu { background-color: #1e293b !important; border-color: #334155 !important; }
-        html.dark .bg-white { background-color: #1e293b !important; }
-        html.dark .bg-slate-50 { background-color: #0f172a !important; }
-        html.dark .bg-slate-100 { background-color: #334155 !important; }
-        html.dark .border-slate-100,
-        html.dark .border-slate-200,
-        html.dark .border-slate-300 { border-color: #334155 !important; }
-        html.dark .text-slate-900,
-        html.dark .text-slate-800 { color: #f1f5f9 !important; }
-        html.dark .text-slate-700,
-        html.dark .text-slate-600 { color: #cbd5e1 !important; }
-        html.dark .text-slate-500,
-        html.dark .text-slate-400 { color: #94a3b8 !important; }
-        html.dark input,
-        html.dark select,
-        html.dark textarea {
-            background-color: #0f172a !important;
-            color: #f1f5f9 !important;
-            border-color: #475569 !important;
-        }
-        html.dark input::placeholder,
-        html.dark textarea::placeholder { color: #64748b !important; }
-        html.dark table thead { background-color: #0f172a !important; }
-        html.dark table tbody tr:hover { background-color: #273449 !important; }
-        html.dark .hover\:bg-slate-50:hover,
-        html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/code-block-pro.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+    <script type="module" th:src="@{/js/code-block-pro.js}"></script>
 </head>
-<body class="bg-slate-50 text-slate-800">
-<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
-        <a th:href="@{/posts}" class="font-bold text-base sm:text-xl text-emerald-600 whitespace-nowrap shrink-0">🍃 TECH-NOTE</a>
-        <div class="flex items-center gap-1.5 shrink-0">
-            <a th:href="@{/posts}" class="text-xs sm:text-sm text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap shrink-0 transition">취소</a>
-                        <button type="button" data-theme-toggle onclick="toggleTechNoteTheme()"
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+<header class="tn-header border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-5 min-w-0">
+            <a th:href="@{/posts}" class="flex items-center gap-1.5 font-extrabold text-base sm:text-lg tracking-tight text-emerald-600 whitespace-nowrap shrink-0">
+                <span>🍃</span><span>TECH-NOTE</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-1 shrink-0">
+                <a th:href="@{/posts}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">전체 글</a>
+                <a th:href="@{/boards}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">게시판</a>
+                <a th:href="@{/tools}"
+                   class="text-sm font-medium text-slate-600 hover:text-emerald-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">🛠️ 도구</a>
+            </nav>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <a th:href="@{/posts}"
+               class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg hover:bg-slate-100 whitespace-nowrap transition">
+                ← 목록으로
+            </a>
+            <button type="button" data-theme-toggle onclick="toggleTechNoteTheme()"
                     aria-label="다크 모드로 전환" title="다크 모드로 전환"
-                    class="inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 text-sm leading-none shrink-0 transition">
+                    class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 text-sm shrink-0 transition">
                 🌙
             </button>
             <button type="button" id="mobileMenuBtn" aria-label="메뉴 열기" aria-expanded="false"
-                    class="md:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
+                    class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shrink-0 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
             </button>
         </div>
     </div>
-    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-3 py-2.5 space-y-1 shadow-sm">
+
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
         <nav class="flex flex-col space-y-1">
             <a th:href="@{/posts}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">전체 글</a>
             <a th:href="@{/boards}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">게시판</a>
+            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🛠️ 개발 도구</a>
+            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/boards}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">⚙️ 게시판 관리</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="block px-3 py-2 rounded-lg text-sm text-amber-700 hover:bg-amber-50 font-medium">👥 회원 관리</a>
-            <a th:href="@{/myip}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🌐 내 IP 확인</a>
-            <a th:href="@{/tools}" class="block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100 font-medium">🛠️ 개발 도구</a>
         </nav>
     </div>
 </header>
 
-<main class="max-w-3xl mx-auto px-4 py-8">
-    <div class="bg-white rounded-xl border border-slate-200 p-6 md:p-8 shadow-sm">
-        <h1 class="text-xl font-bold mb-6" th:text="${pageTitle}">새 게시글 작성</h1>
+<main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+    <!-- 페이지 상단 타이틀 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900" th:text="${pageTitle}">새 게시글 작성</h1>
+            <p class="text-xs text-slate-500 mt-0.5">마크다운 코드 블록과 Shiki 하이라이팅, 파일명·강조 줄 옵션을 지원합니다.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200">
+                <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center justify-center text-[10px] font-bold"
+                      th:text="${#strings.isEmpty(#authentication.principal.nickname)} ? 'U' : ${#strings.substring(#authentication.principal.nickname, 0, 1)}">U</span>
+                <strong class="text-slate-700" sec:authentication="principal.nickname">닉네임</strong>
+            </span>
+        </div>
+    </div>
 
-        <div th:if="${uploadError}"
-             class="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-sm"
-             th:text="${uploadError}"></div>
+    <!-- 업로드 에러 / 임시저장 복구 배너 -->
+    <div th:if="${uploadError}"
+         class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-sm font-medium"
+         th:text="${uploadError}"></div>
 
-        <form th:action="${actionUrl}" th:object="${postForm}" method="post"
-              enctype="multipart/form-data" class="space-y-5">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">게시판</label>
+    <div id="draftBanner"
+         class="hidden px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-800 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-medium">💾 이전에 작성하던 임시저장 내용이 있습니다.</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="restoreDraftBtn"
+                    class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
+                불러오기
+            </button>
+            <button type="button" id="clearDraftBtn"
+                    class="px-3 py-1 rounded-lg border border-amber-300 hover:bg-amber-100 text-amber-800 text-xs font-medium transition">
+                삭제
+            </button>
+        </div>
+    </div>
+
+    <form th:action="${actionUrl}" th:object="${postForm}" method="post"
+          enctype="multipart/form-data" class="space-y-5">
+
+        <!-- 1. 기본 정보 카드 (게시판 · 제목 · 해시태그) -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-1">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">게시판</label>
                     <select th:field="*{boardSlug}"
-                            class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white">
+                            class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500 transition">
                         <option th:each="b : ${boards}"
                                 th:value="${b.slug}"
                                 th:text="${b.icon} + ' ' + ${b.name} + (${b.adminOnly} ? ' (관리자 전용)' : '')"></option>
@@ -102,170 +124,213 @@
                        class="text-xs text-rose-600 mt-1"></p>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">작성자</label>
-                    <input type="text" readonly
-                           th:value="${#authentication.principal.nickname}"
-                           class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-100 text-slate-600">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">제목</label>
+                    <input type="text" th:field="*{title}" placeholder="핵심이 잘 드러나는 제목을 입력하세요"
+                           class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500 transition">
+                    <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}"
+                       class="text-xs text-rose-600 mt-1"></p>
                 </div>
             </div>
 
+            <!-- 해시태그 입력 + 추천 태그 -->
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">제목</label>
-                <input type="text" th:field="*{title}" placeholder="제목을 입력하세요"
-                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
-                <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}"
-                   class="text-xs text-rose-600 mt-1"></p>
-            </div>
-
-            <!-- 해시태그 입력 및 추천 태그 원클릭 추가 -->
-            <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">
-                    해시태그 <span class="text-xs text-slate-400 font-normal">(선택 · 공백 또는 쉼표로 구분, 최대 8개)</span>
-                </label>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-xs font-semibold text-slate-600">해시태그</label>
+                    <span class="text-[11px] text-slate-400">선택 · 공백/쉼표 구분, 최대 8개</span>
+                </div>
                 <input type="text" id="tagsInput" th:field="*{tagsInput}"
                        placeholder="#SpringBoot #JPA #QueryDSL"
-                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                       class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500 transition">
                 <p th:if="${#fields.hasErrors('tagsInput')}" th:errors="*{tagsInput}"
                    class="text-xs text-rose-600 mt-1"></p>
 
-                <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                    <span class="text-[11px] text-slate-400 mr-1">추천 태그:</span>
+                <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
+                    <span class="text-[11px] font-medium text-slate-400 mr-0.5">추천:</span>
                     <button type="button" onclick="appendTag('SpringBoot')"
-                            class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">
-                        + #SpringBoot
-                    </button>
+                            class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">+ #SpringBoot</button>
                     <button type="button" onclick="appendTag('JPA')"
-                            class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">
-                        + #JPA
-                    </button>
+                            class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">+ #JPA</button>
                     <button type="button" onclick="appendTag('QueryDSL')"
-                            class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">
-                        + #QueryDSL
-                    </button>
+                            class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">+ #QueryDSL</button>
                     <button type="button" onclick="appendTag('SpringSecurity')"
-                            class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">
-                        + #SpringSecurity
-                    </button>
+                            class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">+ #SpringSecurity</button>
                     <button type="button" onclick="appendTag('PostgreSQL')"
-                            class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">
-                        + #PostgreSQL
-                    </button>
+                            class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">+ #PostgreSQL</button>
                     <button type="button" onclick="appendTag('Java21')"
-                            class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">
-                        + #Java21
-                    </button>
+                            class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">+ #Java21</button>
                     <button type="button" onclick="appendTag('Docker')"
-                            class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">
-                        + #Docker
-                    </button>
+                            class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">+ #Docker</button>
                     <button type="button" onclick="appendTag('Redis')"
-                            class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">
-                        + #Redis
+                            class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">+ #Redis</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 통합 본문 에디터 카드 (작성/미리보기 + Code Block Pro 툴바) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- 상단 에디터 툴바 -->
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <!-- 작성 / 미리보기 세그먼트 탭 -->
+                <div class="inline-flex p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800">
+                    <button type="button" id="tabWriteBtn"
+                            class="px-3 py-1 rounded-md text-xs font-semibold bg-white text-emerald-700 shadow-sm transition">
+                        ✍️ 작성
+                    </button>
+                    <button type="button" id="tabPreviewBtn"
+                            class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                        👁️ 미리보기
+                    </button>
+                </div>
+
+                <!-- Code Block Pro 삽입 툴바 -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <select id="codeLangSelect" aria-label="코드 언어 선택"
+                            class="px-2 py-1 rounded-lg text-xs font-mono bg-white border border-slate-200 text-slate-700 focus:outline-none focus:border-emerald-500">
+                        <option value="java">Java</option>
+                        <option value="kotlin">Kotlin</option>
+                        <option value="yaml">YAML</option>
+                        <option value="sql">SQL</option>
+                        <option value="bash">Bash</option>
+                        <option value="gradle">Gradle</option>
+                        <option value="properties">Properties</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="typescript">TypeScript</option>
+                        <option value="python">Python</option>
+                        <option value="go">Go</option>
+                        <option value="rust">Rust</option>
+                        <option value="html">HTML</option>
+                        <option value="xml">XML</option>
+                        <option value="css">CSS</option>
+                        <option value="json">JSON</option>
+                        <option value="dockerfile">Dockerfile</option>
+                        <option value="nginx">Nginx</option>
+                        <option value="diff">Diff</option>
+                        <option value="markdown">Markdown</option>
+                        <option value="plaintext">일반 텍스트</option>
+                    </select>
+                    <button type="button" id="toggleCodeOptsBtn" onclick="toggleCodeBlockOptions()"
+                            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+                        ⚙️ 옵션
+                    </button>
+                    <button type="button" onclick="insertCodeBlock()"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-emerald-300 hover:bg-slate-700 transition">
+                        + 코드 블록
+                    </button>
+                    <button type="button" onclick="insertInlineCode()"
+                            class="px-2 py-1 rounded-lg text-xs font-mono bg-white border border-slate-200 text-rose-600 hover:bg-slate-100 transition">
+                        `인라인`
                     </button>
                 </div>
             </div>
 
-            <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <label class="block text-sm font-medium text-slate-700">내용</label>
-
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-[11px] text-slate-400 mr-1">코드 삽입:</span>
-                        <select id="codeLangSelect"
-                                class="px-2 py-1 rounded-md text-xs font-mono bg-white border border-slate-200 text-slate-700 focus:outline-none focus:border-emerald-500">
-                            <option value="java">Java</option>
-                            <option value="yaml">YAML</option>
-                            <option value="sql">SQL</option>
-                            <option value="bash">Bash</option>
-                            <option value="gradle">Gradle</option>
-                            <option value="properties">Properties</option>
-                            <option value="javascript">JavaScript</option>
-                            <option value="typescript">TypeScript</option>
-                            <option value="python">Python</option>
-                            <option value="kotlin">Kotlin</option>
-                            <option value="html">HTML</option>
-                            <option value="xml">XML</option>
-                            <option value="css">CSS</option>
-                            <option value="json">JSON</option>
-                            <option value="dockerfile">Dockerfile</option>
-                            <option value="nginx">Nginx</option>
-                            <option value="plaintext">일반 텍스트</option>
-                        </select>
-                        <button type="button" onclick="insertSelectedCodeBlock()"
-                                class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-emerald-300 hover:bg-slate-700 transition">
-                            + 코드 블록
-                        </button>
-                        <button type="button" onclick="insertInlineCode()"
-                                class="px-2 py-1 rounded-md text-xs font-mono bg-slate-100 border border-slate-200 text-rose-600 hover:bg-slate-200 transition">
-                            `인라인`
-                        </button>
+            <!-- 접이식 Code Block Pro 고급 옵션 패널 -->
+            <div id="codeBlockOptionsPanel"
+                 class="hidden px-4 py-3 bg-slate-50/70 border-b border-slate-200 space-y-2.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">파일명 / 제목</label>
+                        <input type="text" id="cbpTitleInput" placeholder="예: PostService.java"
+                               class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">강조 줄 (Highlight)</label>
+                        <input type="text" id="cbpHighlightInput" placeholder="예: 2,5-7"
+                               class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">포커스 줄 (나머지 블러)</label>
+                        <input type="text" id="cbpFocusInput" placeholder="예: 3-5"
+                               class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-500 mb-1">시작 줄 번호</label>
+                        <input type="number" id="cbpStartLineInput" min="1" placeholder="1"
+                               class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white focus:outline-none focus:border-emerald-500">
                     </div>
                 </div>
-
-                <div id="draftBanner" class="hidden mb-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center justify-between gap-2">
-                    <span>💾 이전에 작성하던 임시저장 내용이 있습니다.</span>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" id="restoreDraftBtn" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-medium">불러오기</button>
-                        <button type="button" id="clearDraftBtn" class="px-2 py-1 rounded border border-amber-300 hover:bg-amber-100 text-amber-800 font-medium">삭제</button>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70">
+                    <div class="flex flex-wrap items-center gap-4 text-[11.5px] text-slate-600">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="cbpNoLinesCheck" class="rounded border-slate-300">
+                            줄 번호 숨김
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="cbpWrapCheck" class="rounded border-slate-300">
+                            자동 줄바꿈 켜기
+                        </label>
                     </div>
+                    <span class="text-[11px] text-slate-400">
+                        줄 끝 지시어: <code class="font-mono">// [!code ++]</code> · <code class="font-mono">// [!code --]</code> · <code class="font-mono">// [!code highlight]</code> · <code class="font-mono">// [!code focus]</code>
+                    </span>
                 </div>
-                <div class="flex items-center gap-1.5 mb-2">
-                    <button type="button" id="tabWriteBtn"
-                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">작성</button>
-                    <button type="button" id="tabPreviewBtn"
-                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">미리보기</button>
-                    <span id="draftStatus" class="ml-auto text-[11px] text-slate-400"></span>
-                </div>
-                <div id="previewPane" class="hidden w-full min-h-[280px] p-4 rounded-xl border border-slate-200 bg-white text-[15px] leading-7 text-slate-800 mb-2 overflow-x-auto"></div>
-                <textarea id="contentTextarea" th:field="*{content}" rows="12" maxlength="50000"
-                          placeholder="내용을 입력하세요... (상단 드롭다운으로 코드 블록을 삽입하거나 ```언어명 으로 감싸면 문법 강조와 복사 버튼이 자동 적용됩니다)"
-                          class="w-full border border-slate-200 rounded-lg p-3 text-sm font-mono leading-relaxed focus:outline-none focus:border-emerald-500"></textarea>
-                <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}"
-                   class="text-xs text-rose-600 mt-1"></p>
             </div>
 
-            <!-- 이미지 첨부 영역 -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-                <div class="flex items-center justify-between">
-                    <label class="block text-sm font-medium text-slate-700">
-                        🖼️ 이미지 첨부 <span class="text-xs text-slate-400 font-normal">(선택 · JPG, PNG, GIF, WEBP / 최대 10MB)</span>
-                    </label>
-                </div>
+            <!-- 본문 입력 & 미리보기 영역 -->
+            <div class="bg-white">
+                <div id="previewPane"
+                     class="hidden w-full min-h-[360px] p-5 sm:p-6 text-[15.5px] leading-7 text-slate-800 overflow-x-auto"></div>
+                <textarea id="contentTextarea" th:field="*{content}" rows="16" maxlength="50000"
+                          placeholder="내용을 입력하세요...&#10;&#10;예시:&#10;```java title=&quot;PostService.java&quot; {2}&#10;public Post getPost(Long id) {&#10;    return postRepository.findById(id).orElseThrow();&#10;}&#10;```"
+                          class="w-full min-h-[360px] p-5 text-sm font-mono leading-relaxed bg-white border-0 focus:outline-none resize-y"></textarea>
+            </div>
 
+            <!-- 하단 에디터 상태 바 -->
+            <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-slate-400">
+                <div class="flex items-center gap-3">
+                    <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500 font-mono text-[10px]">Tab</kbd> 4칸 들여쓰기</span>
+                    <span id="draftStatus" class="text-emerald-600 font-medium"></span>
+                </div>
+                <span id="charCounter" class="tabular-nums">0 / 50,000자</span>
+            </div>
+        </section>
+        <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}"
+           class="text-xs text-rose-600 -mt-3 px-1"></p>
+
+        <!-- 3. 이미지 첨부 카드 -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-slate-700">🖼️ 이미지 첨부</label>
+                <span class="text-[11px] text-slate-400">선택 · JPG, PNG, GIF, WEBP (최대 10MB)</span>
+            </div>
+
+            <div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/70">
                 <input type="file" id="imageInput" name="imageFile" accept="image/*"
                        onchange="previewSelectedImage(event)"
-                       class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
-
-                <div th:if="${existingImageUrl != null}" class="pt-2 border-t border-slate-200 space-y-2">
-                    <p class="text-xs text-slate-500">
-                        현재 첨부된 파일: <strong th:text="${existingFileName}">image.png</strong>
-                    </p>
-                    <img th:src="${existingImageUrl}" alt="기존 첨부 이미지"
-                         class="max-h-48 rounded-lg border border-slate-200 object-contain bg-white">
-                    <label class="inline-flex items-center gap-2 text-xs text-rose-600 cursor-pointer">
-                        <input type="checkbox" name="removeImage" value="true" class="rounded border-slate-300">
-                        기존 첨부 이미지 삭제
-                    </label>
-                </div>
-
-                <div id="newPreviewContainer" class="hidden pt-2 border-t border-slate-200 space-y-1.5">
-                    <p class="text-xs text-emerald-700 font-medium">새로 업로드할 이미지 미리보기:</p>
-                    <img id="newPreviewImg" src="#" alt="새 이미지 미리보기"
-                         class="max-h-56 rounded-lg border border-emerald-200 object-contain bg-white">
-                </div>
+                       class="block w-full text-xs sm:text-sm text-slate-600 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
             </div>
 
-            <div class="flex justify-end gap-2 pt-2">
-                <a th:href="@{/posts}"
-                   class="px-4 py-2 rounded-lg border border-slate-200 text-sm hover:bg-slate-50">취소</a>
-                <button type="submit"
-                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-sm font-medium">
-                    저장하기
-                </button>
+            <div th:if="${existingImageUrl != null}" class="pt-3 border-t border-slate-100 space-y-2.5">
+                <p class="text-xs text-slate-500">
+                    현재 첨부 파일: <strong class="text-slate-700" th:text="${existingFileName}">image.png</strong>
+                </p>
+                <img th:src="${existingImageUrl}" alt="기존 첨부 이미지"
+                     class="max-h-48 rounded-xl border border-slate-200 object-contain bg-slate-50 p-1">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-rose-600 cursor-pointer">
+                    <input type="checkbox" name="removeImage" value="true" class="rounded border-slate-300">
+                    기존 첨부 이미지 삭제
+                </label>
             </div>
-        </form>
-    </div>
+
+            <div id="newPreviewContainer" class="hidden pt-3 border-t border-slate-100 space-y-2">
+                <p class="text-xs text-emerald-700 font-semibold">업로드할 이미지 미리보기</p>
+                <img id="newPreviewImg" src="#" alt="새 이미지 미리보기"
+                     class="max-h-56 rounded-xl border border-emerald-200 object-contain bg-slate-50 p-1">
+            </div>
+        </section>
+
+        <!-- 하단 액션 바 -->
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+            <a th:href="@{/posts}"
+               class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-sm font-medium transition">
+                취소
+            </a>
+            <button type="submit"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+                저장하기
+            </button>
+        </div>
+    </form>
 </main>
 
 <script>
@@ -294,26 +359,53 @@
             const end = this.selectionEnd;
             this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
             this.selectionStart = this.selectionEnd = start + 4;
+            this.dispatchEvent(new Event('input'));
         }
     });
 
-    function insertSelectedCodeBlock() {
-        const select = document.getElementById('codeLangSelect');
-        insertCodeBlock(select ? select.value : 'java');
+    function toggleCodeBlockOptions() {
+        const panel = document.getElementById('codeBlockOptionsPanel');
+        const btn = document.getElementById('toggleCodeOptsBtn');
+        if (!panel) return;
+        const hidden = panel.classList.toggle('hidden');
+        if (btn) {
+            btn.className = hidden
+                ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition'
+                : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 border border-emerald-300 text-emerald-700 transition';
+        }
     }
 
-    function insertCodeBlock(lang) {
+    function insertCodeBlock() {
         if (!textarea) return;
-        const safeLang = (lang || 'plaintext').trim();
+        const select = document.getElementById('codeLangSelect');
+        const safeLang = (select?.value || 'java').trim();
+        const metaParts = [safeLang];
+
+        const titleVal = (document.getElementById('cbpTitleInput')?.value || '').trim().replace(/"/g, "'");
+        const hlVal = (document.getElementById('cbpHighlightInput')?.value || '').trim().replace(/[^0-9,\s-]/g, '');
+        const focusVal = (document.getElementById('cbpFocusInput')?.value || '').trim().replace(/[^0-9,\s-]/g, '');
+        const startVal = parseInt(document.getElementById('cbpStartLineInput')?.value || '', 10);
+        const noLines = Boolean(document.getElementById('cbpNoLinesCheck')?.checked);
+        const wrap = Boolean(document.getElementById('cbpWrapCheck')?.checked);
+
+        if (titleVal) metaParts.push('title="' + titleVal + '"');
+        if (hlVal) metaParts.push('{' + hlVal.replace(/\s+/g, '') + '}');
+        if (focusVal) metaParts.push('focus="' + focusVal.replace(/\s+/g, '') + '"');
+        if (!Number.isNaN(startVal) && startVal > 1) metaParts.push('start=' + startVal);
+        if (noLines) metaParts.push('nolines');
+        if (wrap) metaParts.push('wrap');
+
+        const fenceHeader = metaParts.join(' ');
         const start = textarea.selectionStart ?? textarea.value.length;
         const end = textarea.selectionEnd ?? textarea.value.length;
         const selected = textarea.value.substring(start, end) || '// 여기에 코드를 입력하세요';
-        const snippet = '\n```' + safeLang + '\n' + selected + '\n```\n';
+        const snippet = '\n```' + fenceHeader + '\n' + selected + '\n```\n';
 
         textarea.value = textarea.value.substring(0, start) + snippet + textarea.value.substring(end);
         textarea.focus();
-        const cursorStart = start + 4 + safeLang.length + 1;
+        const cursorStart = start + 4 + fenceHeader.length + 1;
         textarea.setSelectionRange(cursorStart, cursorStart + selected.length);
+        textarea.dispatchEvent(new Event('input'));
     }
 
     function insertInlineCode() {
@@ -326,6 +418,7 @@
         textarea.value = textarea.value.substring(0, start) + snippet + textarea.value.substring(end);
         textarea.focus();
         textarea.setSelectionRange(start + 1, start + 1 + selected.length);
+        textarea.dispatchEvent(new Event('input'));
     }
 
     function previewSelectedImage(event) {
@@ -347,41 +440,9 @@
 </script>
 <script>
     (function () {
-        const btn = document.getElementById('mobileMenuBtn');
-        const menu = document.getElementById('mobileMenu');
-        if (!btn || !menu) return;
-        btn.addEventListener('click', function () {
-            const isHidden = menu.classList.toggle('hidden');
-            btn.setAttribute('aria-expanded', String(!isHidden));
-        });
-    })();
-</script>
-<script>
-    (function () {
-        function updateThemeButtons() {
-            const isDark = document.documentElement.classList.contains('dark');
-            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-                btn.textContent = isDark ? '☀️' : '🌙';
-                btn.setAttribute('title', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
-                btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
-            });
-            document.querySelectorAll('[data-theme-toggle-text]').forEach(function (el) {
-                el.textContent = isDark ? '☀️ 라이트 모드' : '🌙 다크 모드';
-            });
-        }
-        window.toggleTechNoteTheme = function () {
-            const isDark = document.documentElement.classList.toggle('dark');
-            try { localStorage.setItem('tech-note-theme', isDark ? 'dark' : 'light'); } catch (e) {}
-            updateThemeButtons();
-        };
-        updateThemeButtons();
-    })();
-</script>
-<script>
-    (function () {
         const DRAFT_KEY = 'tech-note-post-draft';
         const titleEl = document.querySelector('input[name="title"]');
-        const contentEl = document.getElementById('contentTextarea') || document.querySelector('textarea');
+        const contentEl = document.getElementById('contentTextarea');
         const previewPane = document.getElementById('previewPane');
         const tabWriteBtn = document.getElementById('tabWriteBtn');
         const tabPreviewBtn = document.getElementById('tabPreviewBtn');
@@ -389,11 +450,28 @@
         const restoreBtn = document.getElementById('restoreDraftBtn');
         const clearBtn = document.getElementById('clearDraftBtn');
         const draftStatus = document.getElementById('draftStatus');
+        const charCounter = document.getElementById('charCounter');
         const formEl = contentEl ? contentEl.closest('form') : null;
 
         if (!contentEl || !previewPane || !tabWriteBtn || !tabPreviewBtn) return;
 
+        const activeTabClass = 'px-3 py-1 rounded-md text-xs font-semibold bg-white text-emerald-700 shadow-sm transition';
+        const inactiveTabClass = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+
+        function updateCharCount() {
+            if (charCounter) {
+                charCounter.textContent = contentEl.value.length.toLocaleString() + ' / 50,000자';
+            }
+        }
+        updateCharCount();
+
         function renderPreview(raw) {
+            if (window.TechNoteCodeBlockPro) {
+                window.TechNoteCodeBlockPro.render(previewPane, raw, {
+                    preservePlainFallback: false
+                });
+                return;
+            }
             previewPane.textContent = '';
             if (!raw || !raw.trim()) {
                 const empty = document.createElement('p');
@@ -402,60 +480,31 @@
                 previewPane.appendChild(empty);
                 return;
             }
-            const codeRegex = /```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g;
-            let lastIndex = 0;
-            let match;
-            while ((match = codeRegex.exec(raw)) !== null) {
-                if (match.index > lastIndex) {
-                    appendText(raw.slice(lastIndex, match.index));
-                }
-                const lang = (match[1] || 'text').toUpperCase();
-                const codeText = match[2].replace(/\r?\n$/, '');
-                const wrap = document.createElement('div');
-                wrap.className = 'rounded-xl overflow-hidden border border-slate-700 bg-[#282c34] shadow-sm';
-                wrap.style.marginTop = '12px';
-                wrap.style.marginBottom = '32px';
-
-                const header = document.createElement('div');
-                header.className = 'px-4 py-2 bg-slate-800 text-[11px] font-bold text-emerald-400 tracking-wider';
-                header.textContent = lang;
-
-                const pre = document.createElement('pre');
-                pre.className = 'm-0 p-4 overflow-x-auto text-[13px] leading-6 text-slate-100 font-mono';
-                const code = document.createElement('code');
-                code.textContent = codeText;
-                pre.appendChild(code);
-
-                wrap.appendChild(header);
-                wrap.appendChild(pre);
-                previewPane.appendChild(wrap);
-                lastIndex = codeRegex.lastIndex;
-            }
-            if (lastIndex < raw.length) {
-                appendText(raw.slice(lastIndex));
-            }
-        }
-
-        function appendText(text) {
             const p = document.createElement('p');
-            p.className = 'whitespace-pre-line break-words text-[15px] leading-7 text-slate-800';
-            p.textContent = text;
+            p.className = 'whitespace-pre-line break-words text-[15.5px] leading-7 text-slate-800';
+            p.textContent = raw;
             previewPane.appendChild(p);
         }
+
+        window.addEventListener('technote:cbp-ready', function () {
+            if (!previewPane.classList.contains('hidden')) {
+                renderPreview(contentEl.value);
+            }
+        });
 
         tabWriteBtn.addEventListener('click', function () {
             contentEl.classList.remove('hidden');
             previewPane.classList.add('hidden');
-            tabWriteBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
-            tabPreviewBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            tabWriteBtn.className = activeTabClass;
+            tabPreviewBtn.className = inactiveTabClass;
         });
 
         tabPreviewBtn.addEventListener('click', function () {
             renderPreview(contentEl.value);
             contentEl.classList.add('hidden');
             previewPane.classList.remove('hidden');
-            tabPreviewBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
-            tabWriteBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            tabPreviewBtn.className = activeTabClass;
+            tabWriteBtn.className = inactiveTabClass;
         });
 
         try {
@@ -467,13 +516,14 @@
 
         let timer;
         function scheduleSave() {
+            updateCharCount();
             clearTimeout(timer);
             timer = setTimeout(function () {
                 try {
                     const data = { title: titleEl ? titleEl.value : '', content: contentEl.value };
                     if (data.title.trim() || data.content.trim()) {
                         localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
-                        if (draftStatus) draftStatus.textContent = '임시저장됨';
+                        if (draftStatus) draftStatus.textContent = '✓ 임시저장됨';
                     }
                 } catch (e) {}
             }, 600);
@@ -487,8 +537,9 @@
                     const data = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
                     if (titleEl && data.title) titleEl.value = data.title;
                     if (data.content) contentEl.value = data.content;
+                    updateCharCount();
                     draftBanner.classList.add('hidden');
-                    if (draftStatus) draftStatus.textContent = '복구됨';
+                    if (draftStatus) draftStatus.textContent = '✓ 임시저장 복구됨';
                 } catch (e) {}
             });
         }

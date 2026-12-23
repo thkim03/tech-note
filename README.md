@@ -6,7 +6,7 @@ Java 17 · Spring Boot 3 · Spring Security 6 · Spring Data JPA · Thymeleaf ·
 - **다중 게시판 관리**: 게시판 디렉터리(`/boards`), 게시판별 목록(`/boards/{slug}`), 관리자 동적 게시판 관리(`/admin/boards`)
 - **회원 및 계정 관리**: 회원가입/로그인(BCrypt), 마이페이지(`/mypage`), 관리자 회원 관리(`/admin/members`, 권한·정지·비밀번호 초기화·삭제)
 - **게시글 및 댓글**: CRUD, 검색·정렬·해시태그 필터, `Pageable` 페이지네이션, 1인 1추천 토글
-- **코드 블록 및 이미지**: Highlight.js 기반 17개 언어 코드 블록/원클릭 복사(SSR Fallback), 이미지 업로드(Magic Bytes/디코딩 검증·트랜잭션 안전 삭제)
+- **코드 블록 및 이미지**: Shiki(VS Code TextMate 엔진) 기반 Code Block Pro 스타일 코드 블록(macOS 헤더·파일명·라인 번호·특정 줄 강조·포커스/블러·Diff 표시·VS Code 테마 스위처/다크모드 자동 연동·줄바꿈/접기·원클릭 복사·SSR Fallback), 이미지 업로드(Magic Bytes/디코딩 검증·트랜잭션 안전 삭제)
 - **보안 적용**:
   - Spring Security 6 폼 로그인, CSRF 보호, 로그인 브루트포스 제한(5회 실패/5분 잠금), 동시 세션 3개 제한
   - 비밀번호 정책(8~30자 영문+숫자) 및 변경 시 타 기기 세션 즉시 만료(`passwordVersion`)

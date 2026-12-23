@@ -81,6 +81,8 @@ public class SecurityConfig {
                     "/signup",
                     "/error",
                     "/uploads/**",
+                    "/css/**",
+                    "/js/**",
                     "/myip",
                     "/myip/raw",
                     "/tools"
@@ -116,8 +118,9 @@ public class SecurityConfig {
                 .contentSecurityPolicy(csp -> csp
                     .policyDirectives(
                         "default-src 'self'; " +
-                        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; " +
-                        "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; " +
+                        "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://esm.sh; " +
+                        "style-src 'self' 'unsafe-inline'; " +
+                        "connect-src 'self' https://esm.sh; " +
                         "img-src 'self' data: blob:; " +
                         "font-src 'self' data:; " +
                         "frame-ancestors 'none'; " +

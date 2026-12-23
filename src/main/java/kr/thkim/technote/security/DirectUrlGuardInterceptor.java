@@ -26,6 +26,8 @@ public class DirectUrlGuardInterceptor implements HandlerInterceptor {
                 || "/signup".equals(uri)
                 || "/error".equals(uri)
                 || uri.startsWith("/uploads/")
+                || uri.startsWith("/css/")
+                || uri.startsWith("/js/")
                 || uri.startsWith("/.well-known/")
                 || "/favicon.ico".equals(uri)) {
             return true;
