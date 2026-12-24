@@ -364,8 +364,8 @@
 
 /* Inline Code Dark Mode Support */
 html.dark .cbp-inline-code {
-    background-color: #334155 !important;
-    border-color: #475569 !important;
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
     color: #fb7185 !important;
 }
 
