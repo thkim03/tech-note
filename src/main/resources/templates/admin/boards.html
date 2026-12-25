@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판 관리 - TECH-NOTE 커뮤니티</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-config.js}"></script>
     <script>
-        tailwind.config = { darkMode: 'class' };
         (function () {
             try {
                 const saved = localStorage.getItem('tech-note-theme');
@@ -16,6 +16,7 @@
             } catch (e) {}
         })();
     </script>
+    <link rel="stylesheet" th:href="@{/css/fonts/pretendard/pretendard.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <script defer th:src="@{/js/app.js}"></script>
 </head>
@@ -137,7 +138,7 @@
                     <label class="block text-sm font-medium text-slate-700 mb-1">슬러그 (URL 경로) *</label>
                     <input type="text" th:field="*{slug}" placeholder="예: devops"
                            class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono">
-                    <p class="text-[11px] text-slate-400 mt-1">접속 URL: <code>/boards/{슬러그}</code></p>
+                    <p class="text-[12px] text-slate-400 mt-1">접속 URL: <code>/boards/{슬러그}</code></p>
                     <p th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}" class="text-xs text-rose-600 mt-1"></p>
                 </div>
 

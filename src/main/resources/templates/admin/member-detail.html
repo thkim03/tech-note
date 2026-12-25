@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${member.nickname} + ' 회원 관리 - TECH-NOTE'">회원 상세 관리</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-config.js}"></script>
     <script>
-        tailwind.config = { darkMode: 'class' };
         (function () {
             try {
                 const saved = localStorage.getItem('tech-note-theme');
@@ -16,6 +16,7 @@
             } catch (e) {}
         })();
     </script>
+    <link rel="stylesheet" th:href="@{/css/fonts/pretendard/pretendard.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <script defer th:src="@{/js/app.js}"></script>
 </head>
@@ -105,15 +106,15 @@
 
         <div class="flex gap-3 text-center">
             <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 min-w-[78px]">
-                <div class="text-[11px] text-slate-500">게시글</div>
+                <div class="text-[12px] text-slate-500">게시글</div>
                 <div class="text-lg font-bold text-emerald-600" th:text="${summary.postCount}">0</div>
             </div>
             <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 min-w-[78px]">
-                <div class="text-[11px] text-slate-500">댓글</div>
+                <div class="text-[12px] text-slate-500">댓글</div>
                 <div class="text-lg font-bold text-slate-800" th:text="${summary.commentCount}">0</div>
             </div>
             <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 min-w-[78px]">
-                <div class="text-[11px] text-slate-500">추천</div>
+                <div class="text-[12px] text-slate-500">추천</div>
                 <div class="text-lg font-bold text-sky-600" th:text="${summary.likeCount}">0</div>
             </div>
         </div>
@@ -134,7 +135,7 @@
                     저장
                 </button>
             </form>
-            <p class="text-[11px] text-slate-400 mt-2">본인 계정 및 마지막 활성 관리자의 권한은 해제할 수 없습니다.</p>
+            <p class="text-[12px] text-slate-400 mt-2">본인 계정 및 마지막 활성 관리자의 권한은 해제할 수 없습니다.</p>
         </div>
 
         <!-- 비밀번호 초기화 -->
@@ -149,7 +150,7 @@
                     초기화
                 </button>
             </form>
-            <p class="text-[11px] text-slate-400 mt-2">초기화 후 BCrypt로 암호화되어 즉시 적용됩니다.</p>
+            <p class="text-[12px] text-slate-400 mt-2">초기화 후 BCrypt로 암호화되어 즉시 적용됩니다.</p>
         </div>
 
         <!-- 계정 정지 / 해제 -->
@@ -194,7 +195,7 @@
                     <a th:href="@{/posts/{id}(id=${post.id})}"
                        class="text-sm font-medium text-slate-800 hover:text-emerald-600 line-clamp-1"
                        th:text="${post.title}">제목</a>
-                    <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
+                    <div class="text-[12px] text-slate-400 mt-0.5 flex items-center gap-2">
                         <span th:text="${post.board.icon} + ' ' + ${post.board.name}">게시판</span>
                         <span>·</span>
                         <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
@@ -220,7 +221,7 @@
             <ul class="divide-y divide-slate-100">
                 <li th:each="comment : ${comments.content}" class="py-2.5">
                     <p class="text-sm text-slate-800 line-clamp-2" th:text="${comment.content}">댓글</p>
-                    <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
+                    <div class="text-[12px] text-slate-400 mt-0.5 flex items-center gap-2">
                         <a th:href="@{/posts/{id}(id=${comment.post.id})}"
                            class="text-emerald-700 hover:underline line-clamp-1"
                            th:text="'원글: ' + ${comment.post.title}">원글</a>

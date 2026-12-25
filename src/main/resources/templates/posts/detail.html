@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${post.title} + ' - TECH-NOTE'">게시글 상세</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-config.js}"></script>
     <script>
-        tailwind.config = { darkMode: 'class' };
         (function () {
             try {
                 const saved = localStorage.getItem('tech-note-theme');
@@ -17,6 +17,7 @@
             } catch (e) {}
         })();
     </script>
+    <link rel="stylesheet" th:href="@{/css/fonts/pretendard/pretendard.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/code-block-pro.css}">
     <script defer th:src="@{/js/app.js}"></script>
@@ -161,7 +162,7 @@
                           th:text="${#strings.isEmpty(post.member.nickname)} ? 'U' : ${#strings.substring(post.member.nickname, 0, 1)}">U</span>
                     <div class="leading-tight">
                         <div class="font-semibold text-slate-800 text-sm" th:text="${post.member.nickname}">작성자</div>
-                        <div class="flex items-center gap-2 mt-0.5 text-[11.5px] text-slate-500 tabular-nums">
+                        <div class="flex items-center gap-2 mt-0.5 text-[12.5px] text-slate-500 tabular-nums">
                             <time th:text="${#temporals.format(post.createdAt, 'yyyy.MM.dd HH:mm')}">2026.01.01 12:00</time>
                             <span class="text-slate-300">·</span>
                             <span>조회 <strong class="text-slate-700" th:text="${post.viewCount}">0</strong></span>
@@ -206,7 +207,7 @@
 
             <!-- SSR Fallback 본문 및 Shiki Code Block Pro 렌더링 대상 -->
             <div id="post-content"
-                 class="min-h-[140px] whitespace-pre-wrap break-words text-[15.5px] leading-7 text-slate-800"
+                 class="min-h-[140px] whitespace-pre-wrap break-words tn-prose text-[16px] leading-[1.8] text-slate-800"
                  th:text="${post.content}"></div>
         </div>
 
@@ -226,7 +227,7 @@
                         <span class="tabular-nums font-bold" th:text="${post.likeCount}">0</span>
                     </button>
                 </form>
-                <span sec:authorize="isAuthenticated()" th:if="${isLiked}" class="text-[11px] text-slate-400">
+                <span sec:authorize="isAuthenticated()" th:if="${isLiked}" class="text-[12px] text-slate-400">
                     다시 누르면 추천이 취소됩니다.
                 </span>
             </div>
@@ -252,7 +253,7 @@
               th:action="@{/posts/{id}/comments(id=${post.id})}" th:object="${commentForm}" method="post"
               class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
             <div class="flex items-center gap-2 text-xs text-slate-600">
-                <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center justify-center font-bold text-[11px]"
+                <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center justify-center font-bold text-[12px]"
                       th:text="${#strings.isEmpty(#authentication.principal.nickname)} ? 'U' : ${#strings.substring(#authentication.principal.nickname, 0, 1)}">U</span>
                 <strong class="text-slate-900" sec:authentication="principal.nickname">닉네임</strong>
                 <span class="text-slate-400">님으로 작성</span>

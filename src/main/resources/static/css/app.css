@@ -26,6 +26,19 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* Korean text: wrap between words, but still break long URLs */
+h1, h2, h3, p,
+.tn-prose {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+/* slate-400 is too faint for small text on white. Kept below the specificity
+   of the hover and dark mode rules so those still win. */
+html .text-slate-400 {
+    color: #64748b;
+}
+
 /* Sticky Glass Header */
 .tn-header {
     background-color: rgba(255, 255, 255, 0.88);
