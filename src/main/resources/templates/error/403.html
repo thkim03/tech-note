@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>403 접근 권한 없음 - TECH-NOTE 커뮤니티</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-config.js}"></script>
     <script>
-        tailwind.config = { darkMode: 'class' };
         (function () {
             try {
                 const saved = localStorage.getItem('tech-note-theme');
@@ -16,6 +16,7 @@
             } catch (e) {}
         })();
     </script>
+    <link rel="stylesheet" th:href="@{/css/fonts/pretendard/pretendard.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <script defer th:src="@{/js/app.js}"></script>
 </head>

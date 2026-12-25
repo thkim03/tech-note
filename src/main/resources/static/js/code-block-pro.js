@@ -681,7 +681,7 @@ function appendTextSegment(container, text) {
     if (!trimmed) return;
 
     const p = document.createElement('div');
-    p.className = 'whitespace-pre-line break-words text-[15px] leading-7 text-slate-800';
+    p.className = 'whitespace-pre-line break-words tn-prose text-[16px] leading-[1.8] text-slate-800';
 
     const inlineRegex = /`([^`\r\n]+)`/g;
     let lastIdx = 0;
@@ -691,7 +691,7 @@ function appendTextSegment(container, text) {
             p.appendChild(document.createTextNode(trimmed.slice(lastIdx, m.index)));
         }
         const inlineCode = document.createElement('code');
-        inlineCode.className = 'cbp-inline-code px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 border border-slate-200 text-rose-600 font-mono text-[13px]';
+        inlineCode.className = 'cbp-inline-code px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 border border-slate-200 text-rose-600 font-mono text-[14px]';
         inlineCode.textContent = m[1];
         p.appendChild(inlineCode);
         lastIdx = inlineRegex.lastIndex;

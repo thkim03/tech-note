@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${selectedBoard != null} ? ${selectedBoard.name} + ' - TECH-NOTE' : 'TECH-NOTE'">TECH-NOTE</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script th:src="@{/js/tailwind-config.js}"></script>
     <script>
-        tailwind.config = { darkMode: 'class' };
         (function () {
             try {
                 const saved = localStorage.getItem('tech-note-theme');
@@ -17,6 +17,7 @@
             } catch (e) {}
         })();
     </script>
+    <link rel="stylesheet" th:href="@{/css/fonts/pretendard/pretendard.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <script defer th:src="@{/js/app.js}"></script>
 </head>
@@ -122,7 +123,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900" th:text="${selectedBoard.name}">게시판명</h1>
                     <span th:if="${selectedBoard.adminOnly}"
-                          class="text-[11px] bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
+                          class="text-[12px] bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
                         관리자 전용
                     </span>
                 </div>
@@ -196,7 +197,7 @@
         <!-- 인기 태그 스트립 -->
         <div th:if="${!#lists.isEmpty(popularTags)}"
              class="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto tn-no-scrollbar">
-            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mr-1 shrink-0">🏷️ 태그</span>
+            <span class="text-[12px] font-semibold text-slate-400 uppercase tracking-wider mr-1 shrink-0">🏷️ 태그</span>
 
             <a th:href="@{/posts(board=${selectedBoardSlug}, keyword=${keyword}, sort=${sort}, page=0)}"
                th:classappend="${#strings.isEmpty(selectedTag)} ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'"
@@ -270,11 +271,11 @@
                     <time class="tabular-nums" th:text="${#temporals.format(post.createdAt, 'yyyy.MM.dd HH:mm')}">2026.01.01 12:00</time>
 
                     <span th:if="${#strings.contains(post.content, '```')}"
-                          class="bg-slate-800 text-emerald-300 font-mono px-1.5 py-0.5 rounded text-[10.5px] font-semibold tracking-tight">
+                          class="bg-slate-800 text-emerald-300 font-mono px-1.5 py-0.5 rounded text-[12px] font-semibold tracking-tight">
                         &lt;/&gt; CODE
                     </span>
                     <span th:if="${post.imageUrl != null}"
-                          class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10.5px] font-medium">
+                          class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[12px] font-medium">
                         🖼️ IMG
                     </span>
                 </div>
@@ -283,7 +284,7 @@
                 <a th:href="@{/posts/{id}(id=${post.id})}" class="block group space-y-1">
                     <h2 class="text-base sm:text-[17px] font-bold tracking-tight text-slate-900 group-hover:text-emerald-600 transition leading-snug"
                         th:text="${post.title}">제목</h2>
-                    <p class="text-[13.5px] text-slate-600 line-clamp-2 leading-relaxed"
+                    <p class="text-[15px] text-slate-600 line-clamp-2 leading-relaxed"
                        th:text="${post.content}">본문 요약</p>
                 </a>
 
@@ -294,7 +295,7 @@
                            th:href="@{/posts(board=${selectedBoardSlug}, tag=${pt.tag.name})}"
                            th:text="'#' + ${pt.tag.name}"
                            th:classappend="${#strings.equalsIgnoreCase(selectedTag, pt.tag.name)} ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'"
-                           class="text-[11.5px] font-medium px-2 py-0.5 rounded-md transition">
+                           class="text-[12.5px] font-medium px-2 py-0.5 rounded-md transition">
                             #SpringBoot
                         </a>
                     </div>
