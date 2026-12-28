@@ -42,6 +42,29 @@ const LANG_ALIASES = {
     'sh': 'bash',
     'shell': 'bash',
     'zsh': 'bash',
+    'ps': 'powershell',
+    'ps1': 'powershell',
+    'pwsh': 'powershell',
+    'terminal': 'shellsession',
+    'console': 'shellsession',
+    'cmd': 'bat',
+    'batch': 'bat',
+    'rb': 'ruby',
+    'tf': 'terraform',
+    'makefile': 'make',
+    'env': 'dotenv',
+    'gql': 'graphql',
+    'httpd': 'apache',
+    'tomcat': 'xml',
+    'jeus': 'xml',
+    'weblogic': 'xml',
+    'jboss': 'xml',
+    'wildfly': 'xml',
+    'sshconfig': 'ssh-config',
+    // No dedicated Shiki grammar: use the closest one
+    'haproxy': 'nginx',
+    'cisco': 'bash',
+    'iptables': 'bash',
     'yml': 'yaml',
     'js': 'javascript',
     'jsx': 'jsx',
@@ -67,6 +90,21 @@ const LANG_DISPLAY_NAMES = {
     yaml: 'YAML',
     sql: 'SQL',
     bash: 'Bash',
+    powershell: 'PowerShell',
+    shellsession: 'Terminal',
+    bat: 'CMD / Batch',
+    php: 'PHP',
+    ruby: 'Ruby',
+    swift: 'Swift',
+    dart: 'Dart',
+    vue: 'Vue',
+    graphql: 'GraphQL',
+    http: 'HTTP',
+    toml: 'TOML',
+    dotenv: '.env',
+    terraform: 'Terraform',
+    make: 'Makefile',
+    log: 'Log',
     ini: 'Properties',
     javascript: 'JavaScript',
     typescript: 'TypeScript',
@@ -80,6 +118,17 @@ const LANG_DISPLAY_NAMES = {
     json: 'JSON',
     docker: 'Dockerfile',
     nginx: 'Nginx',
+    apache: 'Apache',
+    tomcat: 'Tomcat',
+    jeus: 'JEUS',
+    weblogic: 'WebLogic',
+    jboss: 'JBoss',
+    wildfly: 'WildFly',
+    haproxy: 'HAProxy',
+    systemd: 'systemd',
+    cisco: 'Cisco IOS',
+    iptables: 'iptables',
+    'ssh-config': 'SSH Config',
     go: 'Go',
     rust: 'Rust',
     c: 'C',
@@ -195,7 +244,7 @@ function parseFenceMeta(metaRaw) {
 
     const cleanedLang = rawLang.replace(/[^a-z0-9_#+-]/g, '') || 'plaintext';
     const shikiLang = LANG_ALIASES[cleanedLang] || cleanedLang;
-    const displayLang = LANG_DISPLAY_NAMES[shikiLang] || cleanedLang.toUpperCase();
+    const displayLang = LANG_DISPLAY_NAMES[cleanedLang] || LANG_DISPLAY_NAMES[shikiLang] || cleanedLang.toUpperCase();
 
     // Extract title="..." or file="..." or title=...
     let title = '';
@@ -676,9 +725,12 @@ function ensureSiteThemeObserver() {
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 }
 
-function appendTextSegment(container, text) {
-    const trimmed = text.replace(/^(?:\r?\n)+|(?:\r?\n)+$/g, '');
-    if (!trimmed) return;
+function appendTextSegment(container, text, afterCodeBlock = false) {
+    if (!text.trim()) return;
+    // After a code block, drop only the newline that ends the closing fence line
+    // so blank lines typed by the author are kept
+    const leading = afterCodeBlock ? /^[ \t]*\r?\n/ : /^(?:\r?\n)+/;
+    const trimmed = text.replace(leading, '').replace(/(?:\r?\n)+$/, '');
 
     const p = document.createElement('div');
     p.className = 'whitespace-pre-line break-words tn-prose text-[16px] leading-[1.8] text-slate-800';
@@ -730,7 +782,7 @@ export function renderTechNoteContent(containerEl, rawText, options = {}) {
     while ((match = fenceRegex.exec(text)) !== null) {
         hasFormatting = true;
         if (match.index > lastIndex) {
-            appendTextSegment(fragment, text.slice(lastIndex, match.index));
+            appendTextSegment(fragment, text.slice(lastIndex, match.index), lastIndex > 0);
         }
         const metaRaw = match[1] || '';
         const codeText = match[2].replace(/\r?\n$/, '');
@@ -743,7 +795,7 @@ export function renderTechNoteContent(containerEl, rawText, options = {}) {
         if (!hasFormatting && preservePlainFallback && !/`[^`\r\n]+`/.test(remaining)) {
             return false;
         }
-        appendTextSegment(fragment, remaining);
+        appendTextSegment(fragment, remaining, hasFormatting);
     }
 
     containerEl.classList.remove('whitespace-pre-wrap');

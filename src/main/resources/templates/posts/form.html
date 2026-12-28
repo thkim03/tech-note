@@ -188,27 +188,74 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                     <select id="codeLangSelect" aria-label="코드 언어 선택"
                             class="px-2 py-1 rounded-lg text-xs font-mono bg-white border border-slate-200 text-slate-700 focus:outline-none focus:border-emerald-500">
-                        <option value="java">Java</option>
-                        <option value="kotlin">Kotlin</option>
-                        <option value="yaml">YAML</option>
-                        <option value="sql">SQL</option>
-                        <option value="bash">Bash</option>
-                        <option value="gradle">Gradle</option>
-                        <option value="properties">Properties</option>
-                        <option value="javascript">JavaScript</option>
-                        <option value="typescript">TypeScript</option>
-                        <option value="python">Python</option>
-                        <option value="go">Go</option>
-                        <option value="rust">Rust</option>
-                        <option value="html">HTML</option>
-                        <option value="xml">XML</option>
-                        <option value="css">CSS</option>
-                        <option value="json">JSON</option>
-                        <option value="dockerfile">Dockerfile</option>
-                        <option value="nginx">Nginx</option>
-                        <option value="diff">Diff</option>
-                        <option value="markdown">Markdown</option>
-                        <option value="plaintext">일반 텍스트</option>
+                        <optgroup label="터미널 / 셸">
+                            <option value="bash">Bash / Shell</option>
+                            <option value="powershell">PowerShell</option>
+                            <option value="terminal">터미널 (명령 + 출력)</option>
+                            <option value="cmd">CMD / Batch</option>
+                        </optgroup>
+                        <optgroup label="백엔드 / 언어">
+                            <option value="java" selected>Java</option>
+                            <option value="kotlin">Kotlin</option>
+                            <option value="python">Python</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                            <option value="c">C</option>
+                            <option value="cpp">C++</option>
+                            <option value="csharp">C#</option>
+                            <option value="php">PHP</option>
+                            <option value="ruby">Ruby</option>
+                            <option value="swift">Swift</option>
+                            <option value="dart">Dart</option>
+                        </optgroup>
+                        <optgroup label="프론트엔드">
+                            <option value="javascript">JavaScript</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="jsx">JSX (React)</option>
+                            <option value="tsx">TSX (React)</option>
+                            <option value="vue">Vue</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                            <option value="scss">SCSS</option>
+                        </optgroup>
+                        <optgroup label="데이터">
+                            <option value="sql">SQL</option>
+                            <option value="json">JSON</option>
+                            <option value="xml">XML</option>
+                            <option value="graphql">GraphQL</option>
+                        </optgroup>
+                        <optgroup label="설정 / 인프라">
+                            <option value="yaml">YAML</option>
+                            <option value="properties">Properties</option>
+                            <option value="toml">TOML</option>
+                            <option value="env">.env</option>
+                            <option value="gradle">Gradle</option>
+                            <option value="dockerfile">Dockerfile</option>
+                            <option value="terraform">Terraform</option>
+                            <option value="systemd">systemd</option>
+                            <option value="makefile">Makefile</option>
+                        </optgroup>
+                        <optgroup label="웹서버 / WAS">
+                            <option value="apache">Apache</option>
+                            <option value="nginx">Nginx</option>
+                            <option value="tomcat">Tomcat (XML)</option>
+                            <option value="jeus">JEUS (XML)</option>
+                            <option value="weblogic">WebLogic (XML)</option>
+                            <option value="wildfly">WildFly / JBoss (XML)</option>
+                        </optgroup>
+                        <optgroup label="네트워크">
+                            <option value="cisco">Cisco IOS</option>
+                            <option value="iptables">iptables</option>
+                            <option value="haproxy">HAProxy</option>
+                            <option value="ssh-config">SSH Config</option>
+                            <option value="http">HTTP 요청/응답</option>
+                        </optgroup>
+                        <optgroup label="기타">
+                            <option value="log">로그</option>
+                            <option value="diff">Diff</option>
+                            <option value="markdown">Markdown</option>
+                            <option value="plaintext">일반 텍스트</option>
+                        </optgroup>
                     </select>
                     <button type="button" id="toggleCodeOptsBtn" onclick="toggleCodeBlockOptions()"
                             class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
