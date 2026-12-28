@@ -1,0 +1,5 @@
+# 모든 텍스트 파일은 LF로 통일 (개인 autocrlf 설정보다 우선)
+* text=auto eol=lf
+
+# Windows 배치 파일은 CRLF 필요
+*.bat text eol=crlf
